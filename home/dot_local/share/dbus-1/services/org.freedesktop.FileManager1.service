@@ -1,0 +1,7 @@
+# Turns off Nautilus's "show this file in a folder" service, so "Show in folder"
+# (LibreWolf, Zotero, Electron apps) falls back to opening the folder with the
+# default app for folders: yazi (~/.config/mimeapps.list). Overrides
+# /usr/share/dbus-1/services/org.freedesktop.FileManager1.service.
+[D-BUS Service]
+Name=org.freedesktop.FileManager1
+Exec=/usr/bin/false

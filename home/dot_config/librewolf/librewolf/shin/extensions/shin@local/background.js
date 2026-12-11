@@ -49,3 +49,30 @@ browser.theme.update({
     content_color_scheme: "dark",
   },
 });
+
+// The current site's host at the start of each window's title, ended by an
+// invisible U+2064, for ~/.local/bin/rofi-rbw-site (Mod+P) to pre-fill its search.
+// waybar's window title drops it again.
+const SITE_END = "⁤";
+
+function siteOf(url) {
+  try {
+    const u = new URL(url);
+    return /^https?:$/.test(u.protocol) ? u.hostname.replace(/^www\./, "") : "";
+  } catch {
+    return "";
+  }
+}
+
+async function markWindow(windowId) {
+  const [tab] = await browser.tabs.query({ active: true, windowId });
+  const site = tab ? siteOf(tab.url) : "";
+  await browser.windows.update(windowId, { titlePreface: site ? site + SITE_END : "" });
+}
+
+browser.tabs.onActivated.addListener(({ windowId }) => markWindow(windowId));
+browser.tabs.onUpdated.addListener((tabId, change, tab) => {
+  if (change.url && tab.active) markWindow(tab.windowId);
+});
+browser.windows.onCreated.addListener(({ id }) => markWindow(id));
+browser.windows.getAll().then((all) => all.forEach(({ id }) => markWindow(id)));

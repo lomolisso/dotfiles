@@ -302,13 +302,9 @@ animations {
 // Find more information on the wiki:
 // https://niri-wm.github.io/niri/Configuration:-Window-Rules
 
-// Open the LibreWolf/Firefox picture-in-picture player as floating by default.
+// Open LibreWolf's picture-in-picture player as floating by default.
 window-rule {
-    // This app-id regular expression will work for:
-    // - LibreWolf (app-id is "librewolf")
-    // - host Firefox (app-id is "firefox")
-    // - Flatpak Firefox (app-id is "org.mozilla.firefox")
-    match app-id=r#"(firefox|librewolf)$"# title="^Picture-in-Picture$"
+    match app-id=r#"^librewolf$"# title="^Picture-in-Picture$"
     open-floating true
 }
 
@@ -332,7 +328,7 @@ blur {
 }
 
 // Same 5px corners as waybar on every window, so the border lines up.
-// Clipping cuts off the larger rounded corners apps like Firefox draw themselves.
+// Clipping cuts off the larger rounded corners apps like LibreWolf draw themselves.
 // Every app also opens as a normal window at half the screen width, even if it
 // asks to start maximized or fullscreen (Mod+F / Mod+Shift+F still work after).
 window-rule {
@@ -369,7 +365,7 @@ binds {
     Mod+E hotkey-overlay-title="Open Files: yazi" { spawn "ghostty" "-e" "yazi"; }
     Mod+B hotkey-overlay-title="Open the Browser: librewolf" { spawn "librewolf"; }
     Mod+V hotkey-overlay-title="Clipboard History: cliphist" { spawn-sh "cliphist list | rofi -dmenu -p clipboard -display-columns 2 | cliphist decode | wl-copy"; }
-    Mod+P hotkey-overlay-title="Passwords: rofi-rbw" { spawn "rofi-rbw"; }
+    Mod+P hotkey-overlay-title="Passwords: rofi-rbw" { spawn-sh "~/.local/bin/rofi-rbw-site"; }
     Ctrl+Shift+Escape hotkey-overlay-title="System Monitor: btop" { spawn "ghostty" "-e" "btop"; }
     Mod+N hotkey-overlay-title="Dismiss Notification" { spawn "makoctl" "dismiss"; }
     Mod+Shift+N hotkey-overlay-title="Dismiss All Notifications" { spawn "makoctl" "dismiss" "--all"; }

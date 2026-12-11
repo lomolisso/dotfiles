@@ -13,6 +13,7 @@ packages = [
   "gpu-screen-recorder",
   "matugen",
   "wttrbar",  # AUR: weather in waybar
+  "adw-gtk-theme",  # libadwaita look for GTK 3 apps; shin colors in ~/.config/gtk-3.0
 
   # Lock screen, auto-lock on idle, and media keys
   "hyprlock",

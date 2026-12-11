@@ -1,0 +1,71 @@
+/* shin for Zotero: its dark mode (../user.js) with the rice's palette and font, to
+   match LibreWolf, ghostty and waybar. Zotero draws everything from the color
+   variables below, so this only swaps their values. Needs
+   toolkit.legacyUserProfileCustomizations.stylesheets (../user.js). */
+
+:root {
+  /* black base, #1e1e1e/#2a2a2a raised, #393939 lines */
+  --color-background: #000000 !important;
+  --color-background30: rgb(0 0 0 / 0.3) !important;
+  --color-background50: rgb(0 0 0 / 0.5) !important;
+  --color-background70: rgb(0 0 0 / 0.7) !important;
+  --color-sidepane: #000000 !important;
+  --color-tabbar: #000000 !important;
+  --color-toolbar: #000000 !important;
+  --color-button: #2a2a2a !important;
+  --color-menu: #1e1e1e !important;
+  --color-menu-opaque: #1e1e1e !important;
+  --color-panedivider: #393939 !important;
+  --color-border: #393939 !important;
+  --color-border50: #2a2a2a !important;
+  --color-stripe: rgb(255 255 255 / 0.03) !important;
+  --color-stripe-on-background: #0b0b0b !important;
+  --color-quinary-on-background: #1e1e1e !important;
+  --color-quarternary-on-background: #2a2a2a !important;
+  --color-quinary-on-sidepane: #1e1e1e !important;
+  --color-quarternary-on-sidepane: #2a2a2a !important;
+  --color-scrollbar: #393939 !important;
+  --color-scrollbar-hover: #5c5c5c !important;
+
+  /* text and icons */
+  --fill-primary: #e9e9e9 !important;
+  --fill-secondary: #989898 !important;
+  --fill-tertiary: #5c5c5c !important;
+
+  /* wine for selection, focus and links instead of blue */
+  --accent-blue: #cb4d66 !important; /* links, icons */
+  --accent-blue10: rgb(140 22 37 / 0.3) !important;
+  --accent-blue30: rgb(140 22 37 / 0.5) !important;
+  --accent-blue50: rgb(140 22 37 / 0.7) !important;
+  --accent-azure: #cb4d66 !important;
+  --color-accent: #8c1625 !important;
+  --color-accent-text: #e9e9e9 !important;
+  --selected-item-background: #8c1625 !important;
+  --color-focus-border: #cb4d66 !important;
+  --color-focus-outer-border: #cb4d66 !important;
+  --color-invalid: #cb4d66 !important;
+  --color-invalid-background: #750017 !important;
+
+  /* the rice's neon hues for the colored bits */
+  --accent-green: #a2ff33 !important;
+  --accent-yellow: #ffb31a !important;
+  --accent-gold: #ffb31a !important;
+  --accent-red: #cb4d66 !important;
+  --accent-teal: #1aceff !important;
+}
+
+/* Links in the bright wine, like the rest of the accents (some use the system's
+   link color instead of the variables). */
+a, .text-link, [is="zotero-text-link"] {
+  color: #cb4d66 !important;
+}
+
+/* The menu bar and the window behind it black, like the toolbars. */
+#toolbar-menubar, menubar, #titlebar {
+  background: #000000 !important;
+}
+
+/* JetBrains Mono everywhere, like LibreWolf's frame. */
+* {
+  font-family: "JetBrainsMono Nerd Font", monospace !important;
+}

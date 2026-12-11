@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LibreWolf add-ons (the ones Firefox had), downloaded from addons.mozilla.org into
+# LibreWolf add-ons, downloaded from addons.mozilla.org into
 # the shin profile; LibreWolf installs them on its next start and keeps them
 # updated. uBlock Origin comes with LibreWolf. chezmoi reruns this when the list
 # changes, and only fetches what's missing. A failed download fails the script, so

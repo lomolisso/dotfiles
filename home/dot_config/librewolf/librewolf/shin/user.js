@@ -19,13 +19,20 @@ user_pref("extensions.autoDisableScopes", 0);
 // Firefox; userChrome.css hides its minimize/maximize/close buttons.
 user_pref("browser.tabs.inTitlebar", 1);
 
-// Websites get dark mode. LibreWolf's resistFingerprinting always reports light;
-// fingerprintingProtection with every target (the same protections) except the
-// color scheme keeps the rest.
+// LibreWolf's resistFingerprinting, as fingerprintingProtection with every target
+// (the same protections) minus the ones that break things:
+// - CSSPrefersColorScheme: always reports light; websites get dark mode instead.
+// - JSDateTimeUTC: reports the timezone as Atlantic/Reykjavik (UTC), so websites
+//   show the wrong times; they get the system timezone instead.
+// - The Canvas*Extraction* blocks: without RFP's permission prompt, every pixel a
+//   site reads back from a canvas is random noise, so pasted/uploaded images and
+//   screenshots that the site resizes or re-encodes turn into red/blue static.
+//   CanvasRandomization (a ±1 tweak to a few pixels, invisible) stays on.
 user_pref("privacy.resistFingerprinting", false);
 user_pref("privacy.fingerprintingProtection", true);
 user_pref("privacy.fingerprintingProtection.pbmode", true);
-user_pref("privacy.fingerprintingProtection.overrides", "+AllTargets,-CSSPrefersColorScheme");
+user_pref("privacy.fingerprintingProtection.overrides",
+  "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC,-CanvasImageExtractionPrompt,-CanvasExtractionBeforeUserInputIsBlocked,-CanvasExtractionFromThirdPartiesIsBlocked");
 user_pref("layout.css.prefers-color-scheme.content-override", 0); // dark
 
 // Stay logged in: LibreWolf deletes cookies and site data on every quit. Its

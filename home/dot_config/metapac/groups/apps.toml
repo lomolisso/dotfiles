@@ -3,6 +3,7 @@
 [arch]
 packages = [
   "librewolf",
+  "zotero",
 
   # AUR
   "vesktop-bin",

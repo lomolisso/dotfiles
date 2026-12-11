@@ -24,7 +24,7 @@ These dotfiles are machine-agnostic. Anything tied to one computer lives in `mac
 
 | What | How |
 |---|---|
-| Bitwarden | `rbw login`, `rbw sync` (Super+P picks passwords) |
+| Bitwarden | `rbw login`, `rbw sync` (Super+P picks passwords, searching for the site open in LibreWolf) |
 | SSH | personal hosts go in `~/.ssh/config.d/`; password logins listed in `~/.config/rbw-askpass/hosts` come from Bitwarden |
 | Spotify | Spotify app ID in `~/.config/spotify-player/client_id` (untracked), then `spotify_player authenticate` |
 | Vesktop, LibreWolf | log in (LibreWolf: Bitwarden extension too) |
@@ -55,6 +55,7 @@ know about them:
 | `~/.config/powermenu.d/*` | extra power menu entries, one per line: `label<TAB>command` |
 | `~/.ssh/config.d/*` | SSH hosts |
 | `~/.config/rbw-askpass/hosts` | SSH logins whose password comes from Bitwarden |
+| `~/.config/waybar/weather.conf` | the bar's weather location (`WEATHER_LOCATION`, plus `WEATHER_LAT`/`WEATHER_LON`/`WEATHER_PLACE` for the Open-Meteo fallback); without it, wttr.in guesses from the IP |
 
 The bar's GPU widgets only appear when `nvidia-smi` works.
 
@@ -72,6 +73,12 @@ The bar's GPU widgets only appear when `nvidia-smi` works.
 
 Wallpaper `~/Pictures/wallpapers/shin.jpg`; ghostty colors from it via matugen (`~/.config/matugen`).
 
+GTK apps and dialogs (file picker, print, Nautilus) use dark mode with the shin colors:
+`~/.config/gtk-4.0/gtk.css` for libadwaita apps and the file picker portal,
+`~/.config/gtk-3.0/gtk.css` on the `adw-gtk-theme` for GTK 3 apps, and
+`run_onchange_after_gtk-settings.sh` sets GNOME's dark mode, theme and font. Apps read
+them when they start (`systemctl --user restart xdg-desktop-portal-gnome` for the picker).
+
 ## Packages
 
 System packages come straight from pacman and are listed in `install.sh`: the kernel, firmware,
@@ -85,10 +92,10 @@ metapac only handles general software, in these groups:
 |---|---|
 | audio | pipewire pipewire-alsa pipewire-jack pipewire-pulse wireplumber gst-plugin-pipewire libpulse |
 | niri | niri xorg-xwayland xwayland-satellite xorg-xauth xdg-desktop-portal-gnome xdg-utils qt6-wayland wl-clipboard grim slurp |
-| desktop | waybar rofi mako awww swayosd cliphist wl-clip-persist gpu-screen-recorder matugen wttrbar hyprlock hypridle playerctl rbw rofi-rbw wtype libnotify xdg-user-dirs |
+| desktop | waybar rofi mako awww swayosd cliphist wl-clip-persist gpu-screen-recorder matugen wttrbar adw-gtk-theme hyprlock hypridle playerctl rbw rofi-rbw wtype libnotify xdg-user-dirs |
 | terminal | ghostty xdg-terminal-exec fish starship helix zellij yazi ffmpeg 7zip jq poppler imagemagick resvg chafa wget nano vim smartmontools pacman-contrib fastfetch btop htop dust eza bat zoxide fd ripgrep fzf atuin tealdeer ouch lazygit bluetui wiremix gurk aerc nchat-bin |
 | media | spotify-player cava mpd rmpc mpv mpv-mpris yt-dlp imv zathura zathura-pdf-mupdf |
-| apps | librewolf vesktop-bin |
+| apps | librewolf zotero vesktop-bin |
 | fonts | noto-fonts noto-fonts-emoji noto-fonts-cjk ttf-dejavu ttf-jetbrains-mono-nerd ttf-ms-fonts |
 | dev | rustup go cmake ninja ty ruff clang gopls verible-bin jdk21-openjdk sbt coursier (+ metals) bash-language-server shellcheck marksman harper taplo-cli vscode-json-languageserver yaml-language-server tinymist typst lldb delve visual-studio-code-bin github-cli openai-codex |
 
@@ -101,12 +108,16 @@ metapac only handles general software, in these groups:
 - **Apps:** Vesktop (system24 theme recolored; enabled by a chezmoi modify script);
   LibreWolf (`~/.config/librewolf/librewolf/shin`: a fixed-name profile with `user.js`,
   terminal-style `chrome/userChrome.css`, and our unsigned `extensions/shin@local` for the
-  start page, theme colors and media position for waybar; add-ons come from
+  start page, theme colors, media position for waybar, and the site's host at the
+  start of the window title for Super+P; add-ons come from
   `run_onchange_after_librewolf-addons.sh`);
+  Zotero (`~/.zotero/zotero/shin`: a fixed-name profile like LibreWolf's, with `user.js`
+  and `chrome/userChrome.css` + `userContent.css` recoloring its dark mode; PDF pages stay as they are);
   VS Code (Shin color theme, ported from helix's, in `~/.local/share/vscode-shin-theme`;
   `run_onchange_after_vscode-shin-theme.sh` packs and installs it; `run_onchange_after_vscode-extensions.sh` adds the extensions)
 - **Partially managed** (chezmoi modify scripts set a few keys, the app owns the rest): rbw, btop.conf, Vesktop settings, VS Code settings.json (themes, font, no window buttons), Claude Code settings.json (theme, model effort)
-- **Other:** metapac, mimeapps.list, user-dirs, xdg-terminals.list, `~/.gitconfig`, `~/.ssh/config` (only an `Include`, no hosts or keys), `~/.local/share/applications/spotify-player.desktop`
+- **Other:** metapac, mimeapps.list (folders open in yazi; `~/.local/share/dbus-1/services/org.freedesktop.FileManager1.service`
+  turns off Nautilus's "show in folder" so apps fall back to yazi too), user-dirs, xdg-terminals.list, `~/.gitconfig`, `~/.ssh/config` (only an `Include`, no hosts or keys), `~/.local/share/applications/spotify-player.desktop`
 - **Terminal colors only (no config):** htop, gurk
 
 ## Scripts (`~/.local/bin`)

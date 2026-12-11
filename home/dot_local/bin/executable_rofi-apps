@@ -13,7 +13,6 @@ fi
 # Same icon set as waybar's window label; unknown apps get the generic icon.
 declare -A ICON=(
   [com.mitchellh.ghostty]=$'\U000f165d'      # ghost
-  [firefox]=$'\U000f0239'                    # firefox
   [librewolf]=$'\U000f0239'                  # firefox (LibreWolf is a fork)
   [vesktop]=$'\U000f066f'                    # discord
   [org.gnome.Nautilus]=$'\U000f0256'         # folder

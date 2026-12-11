@@ -96,23 +96,23 @@
 
   // Focused window as a Nerd Font icon + title. The format joins app id and title
   // with an invisible separator (U+2063); each rule swaps a known app id for its
-  // icon (ghostty: ghost, LibreWolf and Firefox: Firefox, Vesktop: Discord, Files: folder, imv: image, mpv: play, Zathura: PDF, VS Code),
+  // icon (ghostty: ghost, LibreWolf: Firefox, Vesktop: Discord, Files: folder, imv: image, mpv: play, Zathura: PDF, VS Code),
   // and the last rules give any other app a generic icon and hide an empty title.
+  // LibreWolf titles start with the site and an invisible U+2064 (for Mod+P), cut here.
   "niri/window": {
     "format": "{app_id}⁣{title}",
     "max-length": 60,
     "separate-outputs": true,
     "rewrite": {
       "^com\\.mitchellh\\.ghostty⁣(.*)$": "󱙝  $1",
-      "^firefox⁣(.*?)( — Mozilla Firefox)?$": "󰈹  $1",
-      "^librewolf⁣(.*?)( — LibreWolf)?$": "󰈹  $1",
+      "^librewolf⁣(?:[^⁤]*⁤)?(.*?)( — LibreWolf)?$": "󰈹  $1",
       "^vesktop⁣(.*)$": "󰙯  $1",
       "^org\\.gnome\\.Nautilus⁣(.*)$": "󰉖  $1",
       "^imv⁣(.*)$": "󰥶  $1",
       "^mpv⁣(.*)$": "󰐍  $1",
       "^org\\.pwmt\\.zathura⁣(.*)$": "󰈦  $1",
       "^(code|com\\.microsoft\\.VSCode)⁣(.*?)( - Visual Studio Code)?$": "󰨞  $2",
-      "^(?!(com\\.mitchellh\\.ghostty|firefox|librewolf|vesktop|org\\.gnome\\.Nautilus|imv|mpv|org\\.pwmt\\.zathura|code|com\\.microsoft\\.VSCode)⁣)[^⁣]+⁣(.*)$": "󰘔  $2",
+      "^(?!(com\\.mitchellh\\.ghostty|librewolf|vesktop|org\\.gnome\\.Nautilus|imv|mpv|org\\.pwmt\\.zathura|code|com\\.microsoft\\.VSCode)⁣)[^⁣]+⁣(.*)$": "󰘔  $2",
       "^⁣$": ""
     }
   },

@@ -13,6 +13,7 @@ Legion desktop (Intel CPU, NVIDIA GPU, MSI 1440p 240 Hz monitor), dual-booting W
 | `cpu` | `intel-ucode` |
 | `nvidia` | `nvidia-open`, `libva-nvidia-driver`, niri's VRAM profile |
 | `display` | monitor mode, in `~/.config/niri/local.kdl` |
+| `location` | timezone `America/Chicago`, waybar weather for Champaign, IL (61820) in `~/.config/waybar/weather.conf` |
 | `dual-boot` | GRUB menu and theme, `reboot-to-windows`, `bt-windows-keys`, the power menu's Windows entry |
 
 Packages here come straight from pacman, so regular system updates keep them

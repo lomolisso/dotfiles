@@ -3,18 +3,31 @@
 # down (same icon + temperature on the bar). wttrbar keeps retrying for minutes
 # when the site is down, so it gets a time limit. If both fail, printing nothing
 # and exiting non-zero hides the module until the next try.
-if out=$(timeout 20 wttrbar --nerd 2>/dev/null) &&
+#
+# The place is per machine: ~/.config/waybar/weather.conf (see machines/) sets
+# WEATHER_LOCATION (anything wttr.in takes: zip, city, ...) and WEATHER_LAT,
+# WEATHER_LON, WEATHER_PLACE for Open-Meteo. Without it, wttr.in guesses from the IP.
+conf=${XDG_CONFIG_HOME:-$HOME/.config}/waybar/weather.conf
+# shellcheck source=/dev/null
+[[ -r $conf ]] && . "$conf"
+args=(--nerd)
+[[ -n ${WEATHER_LOCATION:-} ]] && args+=(--location "$WEATHER_LOCATION")
+
+if out=$(timeout 20 wttrbar "${args[@]}" 2>/dev/null) &&
   jq -e '.text and ((.tooltip // "") | contains("cannot access") | not)' <<<"$out" >/dev/null 2>&1; then
   printf '%s\n' "$out"
   exit
 fi
 
-# Open-Meteo needs coordinates: the place wttr.in last detected from the IP, kept
-# in wttrbar's cache until a reboot, or else Champaign.
-cache=/tmp/wttrbar--wttr.in.json
-IFS=$'\t' read -r lat lon place < <(jq -r '.nearest_area[0] |
-  [.latitude, .longitude, "\(.areaName[0].value), \(.region[0].value)"] | @tsv' "$cache" 2>/dev/null)
-[[ -n ${lat:-} ]] || { lat=40.116 lon=-88.243 place="Champaign, Illinois"; }
+# Open-Meteo needs coordinates: the configured ones, or else the place wttr.in
+# last found, kept in wttrbar's cache until a reboot.
+lat=${WEATHER_LAT:-} lon=${WEATHER_LON:-} place=${WEATHER_PLACE:-}
+if [[ -z $lat || -z $lon ]]; then
+  cache=/tmp/wttrbar-${WEATHER_LOCATION:-}-wttr.in.json
+  IFS=$'\t' read -r lat lon place < <(jq -r '.nearest_area[0] |
+    [.latitude, .longitude, "\(.areaName[0].value), \(.region[0].value)"] | @tsv' "$cache" 2>/dev/null)
+  [[ -n ${lat:-} ]] || exit 1
+fi
 
 url="https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&timezone=auto&forecast_days=3"
 url+="&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m"

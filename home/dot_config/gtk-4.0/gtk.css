@@ -1,0 +1,58 @@
+/* shin for GTK 4 / libadwaita apps: the file picker (xdg-desktop-portal-gnome),
+   Nautilus and the rest. libadwaita's own dark style (color-scheme prefer-dark, set
+   by ../../run_onchange_after_gtk-settings.sh) with the shin palette on top; same
+   colors as ../gtk-3.0/gtk.css. Apps read this when they start. */
+
+:root {
+  --window-bg-color: #000000;
+  --window-fg-color: #e9e9e9;
+  --view-bg-color: #000000;
+  --view-fg-color: #e9e9e9;
+
+  --headerbar-bg-color: #1e1e1e;
+  --headerbar-fg-color: #e9e9e9;
+  --headerbar-border-color: #393939;
+  --headerbar-backdrop-color: #000000;
+  --headerbar-shade-color: rgb(0 0 0 / 0.6);
+  --headerbar-darker-shade-color: rgb(0 0 0 / 0.8);
+
+  --sidebar-bg-color: #1e1e1e;
+  --sidebar-fg-color: #e9e9e9;
+  --sidebar-backdrop-color: #1e1e1e;
+  --sidebar-border-color: #393939;
+  --sidebar-shade-color: rgb(0 0 0 / 0.6);
+  --secondary-sidebar-bg-color: #000000;
+  --secondary-sidebar-fg-color: #e9e9e9;
+  --secondary-sidebar-backdrop-color: #000000;
+  --secondary-sidebar-border-color: #393939;
+  --secondary-sidebar-shade-color: rgb(0 0 0 / 0.6);
+
+  --card-bg-color: #1e1e1e;
+  --card-fg-color: #e9e9e9;
+  --card-shade-color: rgb(0 0 0 / 0.6);
+  --dialog-bg-color: #1e1e1e;
+  --dialog-fg-color: #e9e9e9;
+  --popover-bg-color: #1e1e1e;
+  --popover-fg-color: #e9e9e9;
+  --popover-shade-color: rgb(0 0 0 / 0.6);
+  --thumbnail-bg-color: #2a2a2a;
+  --thumbnail-fg-color: #e9e9e9;
+  --shade-color: rgb(0 0 0 / 0.6);
+  --scrollbar-outline-color: #000000;
+
+  --accent-bg-color: #8c1625;
+  --accent-fg-color: #e9e9e9;
+  --accent-color: #cb4d66;
+  --destructive-bg-color: #750017;
+  --destructive-fg-color: #e9e9e9;
+  --destructive-color: #cb4d66;
+  --success-bg-color: #a2ff33;
+  --success-fg-color: #000000;
+  --success-color: #a2ff33;
+  --warning-bg-color: #ffb31a;
+  --warning-fg-color: #000000;
+  --warning-color: #ffb31a;
+  --error-bg-color: #750017;
+  --error-fg-color: #e9e9e9;
+  --error-color: #cb4d66;
+}

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# rofi-rbw (Mod+P), with the search already filled in with the site open in the
+# focused LibreWolf window: shin@local puts its host at the start of the window
+# title, ended by an invisible U+2064. "accounts.google.com" searches "google",
+# "my.illinois.edu" searches "illinois". Elsewhere it opens with an empty search.
+end=$'⁤'
+title=$(niri msg --json focused-window 2>/dev/null | jq -r 'select(.app_id == "librewolf") | .title // empty')
+if [[ $title == *"$end"* ]]; then
+  IFS=. read -ra parts <<<"${title%%"$end"*}"
+  n=${#parts[@]}
+  # The name before the TLD; with a two-part TLD like co.uk or com.mx, one more back.
+  i=$((n - 2))
+  if ((n >= 3)) && [[ ${parts[n - 2]} =~ ^(co|com|net|org|ac|edu|gov|gob)$ && ${#parts[n - 1]} -eq 2 ]]; then
+    i=$((n - 3))
+  fi
+  ((i >= 0)) && exec rofi-rbw --selector-args="-filter ${parts[i]}" "$@"
+fi
+exec rofi-rbw "$@"

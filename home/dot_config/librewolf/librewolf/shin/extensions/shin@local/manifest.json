@@ -1,12 +1,12 @@
 {
   "manifest_version": 2,
   "name": "shin",
-  "description": "The shin rice in LibreWolf: terminal start page, theme colors, media position for waybar.",
+  "description": "The shin rice in LibreWolf: terminal start page, theme colors, media position for waybar, the site in the window title for Mod+P.",
   "version": "1.0",
   "browser_specific_settings": {
     "gecko": { "id": "shin@local" }
   },
-  "permissions": ["theme", "search"],
+  "permissions": ["theme", "search", "tabs"],
   "background": { "scripts": ["background.js"] },
   "chrome_url_overrides": { "newtab": "start.html" },
   "chrome_settings_overrides": { "homepage": "start.html" },
