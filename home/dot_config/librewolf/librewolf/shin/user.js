@@ -35,6 +35,10 @@ user_pref("privacy.fingerprintingProtection.overrides",
   "+AllTargets,-CSSPrefersColorScheme,-JSDateTimeUTC,-CanvasImageExtractionPrompt,-CanvasExtractionBeforeUserInputIsBlocked,-CanvasExtractionFromThirdPartiesIsBlocked");
 user_pref("layout.css.prefers-color-scheme.content-override", 0); // dark
 
+// Reopen the windows and tabs from last time (LibreWolf keeps history on quit, so
+// the session survives).
+user_pref("browser.startup.page", 3);
+
 // Stay logged in: LibreWolf deletes cookies and site data on every quit. Its
 // other cleanup on quit (the cache) stays on.
 user_pref("privacy.clearOnShutdown_v2.cookiesAndStorage", false);
