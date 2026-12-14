@@ -1,0 +1,62 @@
+# pizza
+
+This computer's machine-specific setup, kept out of the main dotfiles: an MSI
+MS-7D91 desktop (Intel i9-13900K, NVIDIA RTX 4090, Samsung Odyssey G70B 4K monitor)
+in Santiago, dual-booting Windows. Built from `machines/legion`; the differences are
+listed below.
+
+```sh
+~/dotfiles/machines/pizza/install.sh                # every category
+~/dotfiles/machines/pizza/install.sh nvidia display # some of them
+```
+
+| Category | What it sets up |
+|---|---|
+| `cpu` | `intel-ucode` |
+| `nvidia` | `nvidia-open`, `libva-nvidia-driver`, niri's VRAM profile |
+| `display` | monitor mode, in `~/.config/niri/local.kdl` |
+| `location` | timezone `America/Santiago`, waybar weather for Santiago, Chile in `~/.config/waybar/weather.conf` |
+| `dual-boot` | unified kernel image, GRUB menu and theme, `reboot-to-windows`, `bt-windows-keys`, the power menu's Windows entry |
+
+Packages here come straight from pacman, so regular system updates keep them
+current. See the main README's warning about `metapac clean`.
+
+## Differences from legion
+
+- **Unified kernel image.** legion's came with its install; here `dual-boot/install.sh`
+  sets it up: `dual-boot/cmdline` goes to `/etc/kernel/cmdline`, and
+  `/etc/mkinitcpio.d/linux.preset` builds `/boot/EFI/Linux/arch-linux.efi` instead of
+  `/boot/initramfs-linux.img`. To change the kernel command line, edit `cmdline` and rerun.
+- **GRUB is reinstalled on every run**, so its boot code always matches the grub package.
+- **bt-windows-keys finds Windows by PARTUUID** (`nvme0n1p3`), since the partition has no
+  `Windows` label.
+
+## Disk
+
+One NVMe disk shared with Windows:
+
+| Partition | | |
+|---|---|---|
+| `nvme0n1p1` | `CC3E-EBDA` | Windows EFI partition (Windows Boot Manager) |
+| `nvme0n1p3` | PARTUUID `86038c9d-…` | Windows C:, read by bt-windows-keys |
+| `nvme0n1p5` | `E22B-F2B4` | Linux EFI partition, mounted at `/boot` (GRUB, Arch's UKI) |
+| `nvme0n1p6` | `393f3340-…` | Arch root, in `dual-boot/cmdline` |
+
+`grub.cfg` boots Arch and Windows by partition UUID; on a new disk layout, update
+them (`lsblk -f`). The installer stops with a message if they don't match.
+
+## Bluetooth with Windows
+
+A device keeps one key per computer, and both OSes share this computer's Bluetooth
+address, so pairing in one OS breaks the other. Windows owns the key:
+
+- **Pair in Windows only.** `bt-windows-keys.service` copies a changed key into BlueZ
+  on the next Arch boot, before bluetoothd starts. Windows is only ever read.
+- **If a device stops connecting in either OS,** re-pair it in Windows, then boot Arch.
+- **Don't remove a device in Arch.** The import updates an existing entry and can't
+  create one; if it's gone, pair in Arch, then re-pair in Windows.
+- **Keep Fast Startup off in Windows,** or leave Windows with Restart. While the
+  registry on disk may be out of date, the import skips and tries again next boot.
+
+Check it with `journalctl -b -u bt-windows-keys`, or `sudo bt-windows-keys --dry-run`.
+Classic Bluetooth only, not LE devices.
