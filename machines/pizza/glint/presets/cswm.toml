@@ -3,7 +3,7 @@
 #
 # Show it:  sudo glint look apply ~/.config/glint/cswm.toml
 # The card holds one animation. If it shows the other one, this writes the right one (about 12 minutes):
-#   sudo systemd-inhibit --what=sleep:idle:shutdown glint store gigabyte-aorus-rtx-4090-master-lcd ~/Pictures/glint/cswm.gif
+#   sudo systemd-inhibit --what=sleep:idle:shutdown glint store gigabyte-aorus-rtx-4090-master-lcd ~/.config/glint/cswm.gif
 
 # Front fans, bottom to top, then along the top to the back
 [[lights]]

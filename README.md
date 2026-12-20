@@ -66,7 +66,7 @@ screens. `system/glint.sh` builds and installs it, or updates it. The main insta
 since a computer needs hardware glint knows.
 
 Each computer keeps its own setup in `machines/<computer>/glint`: `config.toml` (devices, fan
-and pump curves), `presets/` (LED looks, linked to `~/.config/glint`) and an `install.sh` that
+and pump curves), `presets/` (LED looks and their GIFs, linked to `~/.config/glint`) and an `install.sh` that
 names the default preset. To add a computer:
 
 1. `~/dotfiles/system/glint.sh`, then `glint scan` to see which devices it supports.

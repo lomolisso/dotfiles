@@ -56,8 +56,8 @@ glint look apply ~/.config/glint/shin.toml
   `~/.config/glint` links to `glint/presets`, so edits there show up in this repo.
 - **Fan and pump curves** are in `glint/config.toml`. After a change, rerun `install.sh glint`.
 - **The GPU screen's animation** lives in the card, so it survives a reinstall, but presets
-  can't switch it. The GIFs aren't in this repo; the command to write one (about 12 minutes,
-  and it wears the card's memory) is at the top of each preset.
+  can't switch it. Each preset has its GIF next to it, and the command that writes it to the
+  card (about 12 minutes, and it wears the card's memory) at its top.
 
 ## Disk
 
