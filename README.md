@@ -36,7 +36,7 @@ Accounts and credentials (aerc `accounts.conf`, nchat, gurk, tokens) stay out of
 ```
 install.sh   the installer
 home/        chezmoi source, deployed to ~ (packages: home/dot_config/metapac/groups/)
-system/      outside $HOME, installed by install.sh: greetd config, zram config
+system/      outside $HOME: greetd and zram configs (installed by install.sh), glint.sh (by machines/)
 machines/    one folder per computer, each broken into categories with its own installer
 ```
 
@@ -58,6 +58,24 @@ know about them:
 | `~/.config/waybar/weather.conf` | the bar's weather location (`WEATHER_LOCATION`, plus `WEATHER_LAT`/`WEATHER_LON`/`WEATHER_PLACE` for the Open-Meteo fallback); without it, wttr.in guesses from the IP |
 
 The bar's GPU widgets only appear when `nvidia-smi` works.
+
+### LEDs, fans and screens (glint)
+
+[glint](https://github.com/lomolisso/glint) controls RGB lights, fans, pumps and cooler or GPU
+screens. `system/glint.sh` builds and installs it, or updates it. The main install skips it,
+since a computer needs hardware glint knows.
+
+Each computer keeps its own setup in `machines/<computer>/glint`: `config.toml` (devices, fan
+and pump curves), `presets/` (LED looks, linked to `~/.config/glint`) and an `install.sh` that
+names the default preset. To add a computer:
+
+1. `~/dotfiles/system/glint.sh`, then `glint scan` to see which devices it supports.
+2. `sudo glint setup` asks what is plugged in and writes `/etc/glint/config.toml`. Always run
+   it: never copy another computer's `config.toml`, as it holds that one's fan and pump wiring.
+3. `sudo systemctl enable --now glintd`, then check that the pump and all fans turn.
+4. Copy `machines/pizza/glint` to the new machine's folder, replace its `config.toml` with the
+   one from step 2, and write presets for the new devices.
+5. Add `glint` to the categories in that machine's `install.sh` and run it.
 
 ## Theme
 

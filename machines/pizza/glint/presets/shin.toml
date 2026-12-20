@@ -1,0 +1,181 @@
+# shin: Strong red to pink-ish red, with shin.gif on the graphics card.
+# The colors move and no LED ever goes dark. The last color runs back into the first one.
+#
+# Show it:  sudo glint look apply ~/.config/glint/shin.toml
+# The card holds one animation. If it shows the other one, this writes the right one (about 12 minutes):
+#   sudo systemd-inhibit --what=sleep:idle:shutdown glint store gigabyte-aorus-rtx-4090-master-lcd ~/Pictures/glint/shin.gif
+
+# Front fans, bottom to top, then along the top to the back
+[[lights]]
+effect = "flow"
+# Seconds for one round. Larger is slower.
+speed = 5
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "corsair-commander-core-xt", zone = "port 6" }, # F3
+    { device = "corsair-commander-core-xt", zone = "port 5" }, # F2
+    { device = "corsair-commander-core-xt", zone = "port 4" }, # F1
+    { device = "corsair-commander-core", zone = "port 1" }, # F7
+    { device = "corsair-commander-core", zone = "port 2" }, # F8
+    { device = "corsair-commander-core", zone = "port 3" }, # F9
+    { device = "corsair-commander-core", zone = "port 4" }, # F10
+]
+
+# Side fans, in step with the front. The last four are the same as above
+[[lights]]
+effect = "flow"
+# Seconds for one round. Larger is slower.
+speed = 5
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "corsair-commander-core-xt", zone = "port 1" }, # F4
+    { device = "corsair-commander-core-xt", zone = "port 2" }, # F5
+    { device = "corsair-commander-core-xt", zone = "port 3" }, # F6
+    { device = "corsair-commander-core", zone = "port 1" }, # F7
+    { device = "corsair-commander-core", zone = "port 2" }, # F8
+    { device = "corsair-commander-core", zone = "port 3" }, # F9
+    { device = "corsair-commander-core", zone = "port 4" }, # F10
+]
+
+# RAM module 1, top to bottom. All four move together
+[[lights]]
+effect = "flow"
+# Seconds for one round. Larger is slower.
+speed = 3
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "corsair-dominator-platinum-ddr5-slot0", zone = "module" },
+]
+
+# RAM module 2, top to bottom. All four move together
+[[lights]]
+effect = "flow"
+# Seconds for one round. Larger is slower.
+speed = 3
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "corsair-dominator-platinum-ddr5-slot1", zone = "module" },
+]
+
+# RAM module 3, top to bottom. All four move together
+[[lights]]
+effect = "flow"
+# Seconds for one round. Larger is slower.
+speed = 3
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "corsair-dominator-platinum-ddr5-slot2", zone = "module" },
+]
+
+# RAM module 4, top to bottom. All four move together
+[[lights]]
+effect = "flow"
+# Seconds for one round. Larger is slower.
+speed = 3
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "corsair-dominator-platinum-ddr5-slot3", zone = "module" },
+]
+
+# Ring of the pump
+[[lights]]
+effect = "flow"
+# Seconds for one round. Larger is slower.
+speed = 5
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "corsair-commander-core", zone = "pump" },
+]
+
+# Graphics card, ring of fan 1. Visible while the fans spin
+[[lights]]
+effect = "flow"
+# Seconds for one round. Larger is slower.
+speed = 7
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "gigabyte-aorus-rtx-4090-master", zone = "Fan 1" },
+]
+
+# Graphics card, ring of fan 2. Visible while the fans spin
+[[lights]]
+effect = "flow"
+# Seconds for one round. Larger is slower.
+speed = 7
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "gigabyte-aorus-rtx-4090-master", zone = "Fan 2" },
+]
+
+# Graphics card, ring of fan 3. Visible while the fans spin
+[[lights]]
+effect = "flow"
+# Seconds for one round. Larger is slower.
+speed = 7
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "gigabyte-aorus-rtx-4090-master", zone = "Fan 3" },
+]
+
+# Graphics card, the other lights
+[[lights]]
+effect = "flow"
+# Seconds for one round. Larger is slower.
+speed = 7
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "gigabyte-aorus-rtx-4090-master", zone = "Front" },
+    { device = "gigabyte-aorus-rtx-4090-master", zone = "Side" },
+    { device = "gigabyte-aorus-rtx-4090-master", zone = "Back" },
+]
+
+# The animation stored in the graphics card
+[[panels]]
+device = "gigabyte-aorus-rtx-4090-master-lcd"
+layout = 6
+
+# Processor temperature on the cooler, with lines that circle it
+[[screens]]
+device = "corsair-elite-lcd-cap"
+
+[screens.orbit]
+# Around the circle. A color that is there twice takes more room.
+colors = ["#ff0010", "#ff4d80"]
+# Seconds for one round. Larger is slower.
+speed = 9
+
+[[screens.gauges]]
+value = "cpu-temperature"

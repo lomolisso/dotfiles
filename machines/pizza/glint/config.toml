@@ -1,0 +1,81 @@
+# Written by `glint setup`. After a change, run `sudo glint reload`.
+# A channel without a cooling policy runs at 100 percent. For a constant speed, use `fixed = 80`.
+
+[devices.corsair-commander-core-xt]
+enabled = true
+
+[devices.corsair-commander-core-xt.roles]
+"fan 1" = "fan"
+"fan 2" = "fan"
+"fan 3" = "fan"
+"fan 4" = "fan"
+"fan 5" = "fan"
+"fan 6" = "fan"
+
+[devices.corsair-commander-core-xt.cooling."fan 1"]
+curve = { curve = [[25, 30], [35, 60], [40, 100]], sources = [{ device = { device = "corsair-commander-core", sensor = 0 } }] }
+
+[devices.corsair-commander-core-xt.cooling."fan 2"]
+curve = { curve = [[25, 30], [35, 60], [40, 100]], sources = [{ device = { device = "corsair-commander-core", sensor = 0 } }] }
+
+[devices.corsair-commander-core-xt.cooling."fan 3"]
+curve = { curve = [[25, 30], [35, 60], [40, 100]], sources = [{ device = { device = "corsair-commander-core", sensor = 0 } }] }
+
+[devices.corsair-commander-core-xt.cooling."fan 4"]
+curve = { curve = [[25, 30], [35, 60], [40, 100]], sources = [{ device = { device = "corsair-commander-core", sensor = 0 } }] }
+
+[devices.corsair-commander-core-xt.cooling."fan 5"]
+curve = { curve = [[25, 30], [35, 60], [40, 100]], sources = [{ device = { device = "corsair-commander-core", sensor = 0 } }] }
+
+[devices.corsair-commander-core-xt.cooling."fan 6"]
+curve = { curve = [[25, 30], [35, 60], [40, 100]], sources = [{ device = { device = "corsair-commander-core", sensor = 0 } }] }
+
+[devices.corsair-commander-core]
+enabled = true
+
+[devices.corsair-commander-core.roles]
+"fan 1" = "fan"
+"fan 2" = "fan"
+"fan 3" = "fan"
+"fan 4" = "fan"
+
+[devices.corsair-commander-core.cooling."fan 1"]
+curve = { curve = [[25, 30], [35, 60], [40, 100]], sources = [{ device = { device = "corsair-commander-core", sensor = 0 } }] }
+
+[devices.corsair-commander-core.cooling."fan 2"]
+curve = { curve = [[25, 30], [35, 60], [40, 100]], sources = [{ device = { device = "corsair-commander-core", sensor = 0 } }] }
+
+[devices.corsair-commander-core.cooling."fan 3"]
+curve = { curve = [[25, 30], [35, 60], [40, 100]], sources = [{ device = { device = "corsair-commander-core", sensor = 0 } }] }
+
+[devices.corsair-commander-core.cooling."fan 4"]
+curve = { curve = [[25, 30], [35, 60], [40, 100]], sources = [{ device = { device = "corsair-commander-core", sensor = 0 } }] }
+
+[devices.corsair-elite-lcd-cap]
+enabled = true
+
+[devices.msi-mag-z790-tomahawk-wifi]
+enabled = false
+
+[devices.corsair-dominator-platinum-ddr5-slot0]
+enabled = true
+
+[devices.corsair-dominator-platinum-ddr5-slot1]
+enabled = true
+
+[devices.corsair-dominator-platinum-ddr5-slot2]
+enabled = true
+
+[devices.corsair-dominator-platinum-ddr5-slot3]
+enabled = true
+
+[devices.gigabyte-aorus-rtx-4090-master]
+enabled = true
+
+[devices.corsair-commander-core.cooling.pump]
+
+curve = { curve = [[25, 60], [35, 80], [40, 100]], sources = [{ device = { device = "corsair-commander-core", sensor = 0 } }] }
+
+[devices.gigabyte-aorus-rtx-4090-master-lcd]
+
+enabled = true

@@ -17,6 +17,7 @@ listed below.
 | `display` | monitor mode, in `~/.config/niri/local.kdl` |
 | `location` | timezone `America/Santiago`, waybar weather for Santiago, Chile in `~/.config/waybar/weather.conf` |
 | `dual-boot` | unified kernel image, GRUB menu and theme, `reboot-to-windows`, `bt-windows-keys`, the power menu's Windows entry |
+| `glint` | LEDs, fans, pump, cooler screen and GPU screen with [glint](https://github.com/lomolisso/glint): `config.toml` and `presets/` |
 
 Packages here come straight from pacman, so regular system updates keep them
 current. See the main README's warning about `metapac clean`.
@@ -30,6 +31,22 @@ current. See the main README's warning about `metapac clean`.
 - **GRUB is reinstalled on every run**, so its boot code always matches the grub package.
 - **bt-windows-keys finds Windows by PARTUUID** (`nvme0n1p3`), since the partition has no
   `Windows` label.
+
+## LEDs
+
+`glint` starts at boot with the last preset shown; the installer picks `cswm`. From the login
+after the install, no sudo needed:
+
+```sh
+glint look apply ~/.config/glint/shin.toml
+```
+
+- **Presets:** `cswm` (red to blue, after Chainsaw Man) and `shin` (red to pink).
+  `~/.config/glint` links to `glint/presets`, so edits there show up in this repo.
+- **Fan and pump curves** are in `glint/config.toml`. After a change, rerun `install.sh glint`.
+- **The GPU screen's animation** lives in the card, so it survives a reinstall, but presets
+  can't switch it. The GIFs aren't in this repo; the command to write one (about 12 minutes,
+  and it wears the card's memory) is at the top of each preset.
 
 ## Disk
 
