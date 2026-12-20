@@ -1,6 +1,8 @@
 // Samsung Odyssey G70B (4K), matched by make/model/serial so it follows the monitor
-// across ports. Runs at its max refresh rate (niri defaults to 60 Hz here).
+// across ports. The NVIDIA driver only offers up to 120 Hz, so this uses the 144 Hz
+// timing from the monitor's own EDID (DisplayID block) as a custom modeline.
+// niri falls back to the advertised modes if the driver refuses it.
 // niri's automatic scale (1.5, so 2560x1440 logical) is kept.
 output "Samsung Electric Company Odyssey G70B H1AK500000" {
-    mode "3840x2160@120.000"
+    modeline 1425.50 3840 4088 4120 4400 2160 2163 2168 2250 "+hsync" "-vsync"
 }

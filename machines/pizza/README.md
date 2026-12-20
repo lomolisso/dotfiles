@@ -13,10 +13,10 @@ listed below.
 | Category | What it sets up |
 |---|---|
 | `cpu` | `intel-ucode` |
-| `nvidia` | `nvidia-open`, `libva-nvidia-driver`, niri's VRAM profile |
-| `display` | monitor mode, in `~/.config/niri/local.kdl` |
+| `nvidia` | `nvidia-open`, `libva-nvidia-driver`, niri's VRAM profile, no `kms` hook in the boot image |
+| `display` | 4K at 144 Hz, in `~/.config/niri/local.kdl` |
 | `location` | timezone `America/Santiago`, waybar weather for Santiago, Chile in `~/.config/waybar/weather.conf` |
-| `dual-boot` | unified kernel image, GRUB menu and theme, `reboot-to-windows`, `bt-windows-keys`, the power menu's Windows entry |
+| `dual-boot` | unified kernel image, GRUB menu and theme, Secure Boot signing (sbctl), `reboot-to-windows`, `bt-windows-keys`, the power menu's Windows entry |
 | `glint` | LEDs, fans, pump, cooler screen and GPU screen with [glint](https://github.com/lomolisso/glint): `config.toml` and `presets/` |
 
 Packages here come straight from pacman, so regular system updates keep them
@@ -28,7 +28,18 @@ current. See the main README's warning about `metapac clean`.
   sets it up: `dual-boot/cmdline` goes to `/etc/kernel/cmdline`, and
   `/etc/mkinitcpio.d/linux.preset` builds `/boot/EFI/Linux/arch-linux.efi` instead of
   `/boot/initramfs-linux.img`. To change the kernel command line, edit `cmdline` and rerun.
-- **GRUB is reinstalled on every run**, so its boot code always matches the grub package.
+- **GRUB is reinstalled on every run**, so its boot code always matches the grub package. It's
+  built with its modules inside and without shim, so it can run under Secure Boot, and the
+  menu waits 5 s instead of 20.
+- **Secure Boot** (anti-cheat games in Windows need it) uses our own keys plus Microsoft's:
+  `sudo sbctl create-keys && sudo sbctl enroll-keys -m` once, with the firmware in Setup
+  Mode, then `install.sh dual-boot` signs GRUB and the kernel image. sbctl's hooks keep them
+  signed on updates. `-m` matters: Windows and the 4090's firmware are signed by Microsoft.
+- **No `kms` hook** (`nvidia/no-kms.conf`): it packed nouveau and ~115 MB of firmware for
+  every NVIDIA generation into the kernel image, though nouveau is blacklisted. The image
+  went from 157 MB to ~32 MB.
+- **144 Hz.** The NVIDIA driver only offers up to 120 Hz at 4K for the G70B, so
+  `display/outputs.kdl` sets the monitor's own 143.99 Hz timing (from its EDID) as a modeline.
 - **bt-windows-keys finds Windows by PARTUUID** (`nvme0n1p3`), since the partition has no
   `Windows` label.
 

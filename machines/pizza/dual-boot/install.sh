@@ -7,6 +7,10 @@
 #  - GRUB: installs GRUB on the EFI partition (/boot) and its firmware boot entry
 #    (every run, so the boot code matches the grub package). Always copies the
 #    menu (grub.cfg) and the VA-11 HALL-A theme (themes/valhalla) to /boot/grub.
+#  - Secure Boot: GRUB is built with every module the menu uses (under Secure Boot it
+#    can't load unsigned ones) and without shim. Once sbctl has keys
+#    (sudo sbctl create-keys && sudo sbctl enroll-keys -m), GRUB and the kernel image
+#    are signed with them; sbctl's hooks re-sign both on later updates.
 #  - reboot-to-windows: one-shot boot into Windows from waybar's power menu,
 #    allowed without a password.
 #  - bt-windows-keys: at boot, imports Bluetooth keys that changed in Windows.
@@ -20,7 +24,7 @@ say() { printf '\n==> %s\n' "$*"; }
 die() { printf '\nSTOP: %s\n' "$*" >&2; exit 1; }
 
 say "Installing packages"
-sudo pacman -S --needed --noconfirm grub efibootmgr hivex
+sudo pacman -S --needed --noconfirm grub efibootmgr hivex sbctl
 
 grub-script-check "$CFG" || die "$CFG has a syntax error"
 
@@ -54,7 +58,21 @@ fi
 echo "    $UKI ($(cat /etc/kernel/cmdline))"
 
 say "Installing GRUB to /boot and adding its firmware boot entry (first in boot order)"
-sudo grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB
+# Built in: everything grub.cfg and the theme use, plus tpm (measured boot).
+GRUB_MODULES="all_video chain configfile echo efifwsetup fat font gfxmenu gfxterm
+  gfxterm_background loadenv normal part_gpt png search search_fs_uuid test tpm"
+# shellcheck disable=SC2086
+sudo grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=GRUB \
+  --disable-shim-lock --modules="$(echo $GRUB_MODULES)"
+
+if [[ $(sudo sbctl status --json | jq -r .installed) == true ]]; then
+  say "Signing GRUB and the kernel image for Secure Boot"
+  sudo sbctl sign -s /boot/EFI/GRUB/grubx64.efi
+  sudo sbctl sign -s "$UKI"
+  sudo sbctl verify
+else
+  echo "    sbctl has no keys yet: GRUB and the kernel image stay unsigned (fine with Secure Boot off)"
+fi
 
 say "Copying the GRUB menu and theme to /boot/grub"
 sudo install -Dm644 "$CFG" /boot/grub/grub.cfg
