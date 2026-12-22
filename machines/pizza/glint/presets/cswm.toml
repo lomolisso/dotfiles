@@ -185,9 +185,10 @@ order = [
     { device = "corsair-commander-core", zone = "pump" },
 ]
 
-# Graphics card, ring of fan 1. Visible while the fans spin
+# Graphics card, all its lights in one color that moves through the same colors. Each change takes
+# one message to the card instead of about 20, and the card's driver spends a few ms on each
 [[lights]]
-effect = "flow"
+effect = "gradient"
 # Seconds for one round. Larger is slower.
 speed = 7
 stops = [
@@ -207,77 +208,8 @@ stops = [
 ]
 order = [
     { device = "gigabyte-aorus-rtx-4090-master", zone = "Fan 1" },
-]
-
-# Graphics card, ring of fan 2. Visible while the fans spin
-[[lights]]
-effect = "flow"
-# Seconds for one round. Larger is slower.
-speed = 7
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.107, color = "#ff0000" },
-    { at = 0.14, color = "#ff0038" },
-    { at = 0.215, color = "#ff0048" },
-    { at = 0.25, color = "#c000c0" },
-    { at = 0.315, color = "#7000ff" },
-    { at = 0.406, color = "#0000ff" },
-    { at = 0.594, color = "#0000ff" },
-    { at = 0.685, color = "#7000ff" },
-    { at = 0.75, color = "#c000c0" },
-    { at = 0.785, color = "#ff0048" },
-    { at = 0.86, color = "#ff0038" },
-    { at = 0.893, color = "#ff0000" },
-]
-order = [
     { device = "gigabyte-aorus-rtx-4090-master", zone = "Fan 2" },
-]
-
-# Graphics card, ring of fan 3. Visible while the fans spin
-[[lights]]
-effect = "flow"
-# Seconds for one round. Larger is slower.
-speed = 7
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.107, color = "#ff0000" },
-    { at = 0.14, color = "#ff0038" },
-    { at = 0.215, color = "#ff0048" },
-    { at = 0.25, color = "#c000c0" },
-    { at = 0.315, color = "#7000ff" },
-    { at = 0.406, color = "#0000ff" },
-    { at = 0.594, color = "#0000ff" },
-    { at = 0.685, color = "#7000ff" },
-    { at = 0.75, color = "#c000c0" },
-    { at = 0.785, color = "#ff0048" },
-    { at = 0.86, color = "#ff0038" },
-    { at = 0.893, color = "#ff0000" },
-]
-order = [
     { device = "gigabyte-aorus-rtx-4090-master", zone = "Fan 3" },
-]
-
-# Graphics card, the other lights
-[[lights]]
-effect = "flow"
-# Seconds for one round. Larger is slower.
-speed = 7
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.107, color = "#ff0000" },
-    { at = 0.14, color = "#ff0038" },
-    { at = 0.215, color = "#ff0048" },
-    { at = 0.25, color = "#c000c0" },
-    { at = 0.315, color = "#7000ff" },
-    { at = 0.406, color = "#0000ff" },
-    { at = 0.594, color = "#0000ff" },
-    { at = 0.685, color = "#7000ff" },
-    { at = 0.75, color = "#c000c0" },
-    { at = 0.785, color = "#ff0048" },
-    { at = 0.86, color = "#ff0038" },
-    { at = 0.893, color = "#ff0000" },
-]
-order = [
     { device = "gigabyte-aorus-rtx-4090-master", zone = "Front" },
     { device = "gigabyte-aorus-rtx-4090-master", zone = "Side" },
     { device = "gigabyte-aorus-rtx-4090-master", zone = "Back" },
