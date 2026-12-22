@@ -14,6 +14,7 @@ listed below.
 |---|---|
 | `cpu` | `intel-ucode` |
 | `nvidia` | `nvidia-open`, `libva-nvidia-driver`, niri's VRAM profile, no `kms` hook in the boot image |
+| `audio` | keeps the unused Intel HD Audio controller driverless, so the monitor's audio (RTX 4090 HDMI/DP) isn't cut off since BIOS H.J0 |
 | `display` | 4K at 144 Hz, in `~/.config/niri/local.kdl` |
 | `location` | timezone `America/Santiago`, waybar weather for Santiago, Chile in `~/.config/waybar/weather.conf` |
 | `dual-boot` | unified kernel image, GRUB menu and theme, Secure Boot signing (sbctl), `reboot-to-windows`, `bt-windows-keys`, the power menu's Windows entry |
