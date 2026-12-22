@@ -36,7 +36,8 @@ Accounts and credentials (aerc `accounts.conf`, nchat, gurk, tokens) stay out of
 ```
 install.sh   the installer
 home/        chezmoi source, deployed to ~ (packages: home/dot_config/metapac/groups/)
-system/      outside $HOME: greetd and zram configs (installed by install.sh), glint.sh (by machines/)
+system/      outside $HOME: greetd, seatd and zram configs and a niri-session fix (installed by install.sh),
+             glint.sh and glintd/ (by machines/)
 machines/    one folder per computer, each broken into categories with its own installer
 ```
 

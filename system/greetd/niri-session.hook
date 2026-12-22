@@ -1,0 +1,12 @@
+# Reruns niri-session-fix on every niri update (see that file). Installed to
+# /etc/pacman.d/hooks/ by install.sh.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = niri
+
+[Action]
+Description = Refreshing /usr/local/bin/niri-session...
+When = PostTransaction
+Exec = /usr/local/lib/niri-session-fix

@@ -88,7 +88,12 @@ metapac sync --no-confirm
 
 say "System settings"
 sudo install -Dm644 "$DOTFILES/system/greetd/config.toml" /etc/greetd/config.toml
+sudo install -Dm755 "$DOTFILES/system/greetd/niri-session-fix" /usr/local/lib/niri-session-fix
+sudo install -Dm644 "$DOTFILES/system/greetd/niri-session.hook" /etc/pacman.d/hooks/niri-session.hook
+sudo /usr/local/lib/niri-session-fix
 sudo install -Dm644 "$DOTFILES/system/zram-generator.conf" /etc/systemd/zram-generator.conf
+sudo install -Dm644 "$DOTFILES/system/seatd/stop-after-sessions.conf" \
+  /etc/systemd/system/seatd.service.d/stop-after-sessions.conf
 sudo usermod -aG seat "$USER"
 sudo systemctl enable --now NetworkManager.service ufw.service bluetooth.service
 sudo systemctl enable seatd.service greetd.service fstrim.timer systemd-timesyncd.service

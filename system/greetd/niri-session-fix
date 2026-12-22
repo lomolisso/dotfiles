@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# niri 26.04's niri-session runs `systemctl --user import-environment` without naming any
+# variables, which systemd now warns about in orange, over the login screen. niri fixed it after
+# 26.04. Until that release, this writes a copy of the script to /usr/local/bin (first in PATH)
+# that names the variables, and removes the copy once niri's own script no longer has the line.
+# Installed to /usr/local/lib/ by install.sh, which runs it; a pacman hook reruns it on every
+# niri update.
+set -euo pipefail
+orig=/usr/bin/niri-session
+copy=/usr/local/bin/niri-session
+line='    systemctl --user import-environment'
+# shellcheck disable=SC2016  # the $( ) is meant for the copy, not for here
+names='$(awk '\''BEGIN { for (v in ENVIRON) if (v ~ /^[A-Za-z_][A-Za-z0-9_]*$/ && v != "AWKPATH" && v != "AWKLIBPATH") print v }'\'')'
+if [[ -f $orig ]] && grep -qxF -- "$line" "$orig"; then
+  tmp=$(mktemp)
+  awk -v line="$line" -v new="$line $names" '$0 == line { print new; next } { print }' "$orig" >"$tmp"
+  install -Dm755 "$tmp" "$copy"
+  rm -f "$tmp"
+else
+  rm -f "$copy"
+fi

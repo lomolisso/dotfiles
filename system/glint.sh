@@ -46,6 +46,10 @@ for program in glint glintd; do
   cmp -s "$src/target/release/$program" "/usr/bin/$program" || updated=true
 done
 sudo "$src/dist/install.sh" >/dev/null
+# Keep the lights until the login sessions have ended (see the file).
+sudo install -Dm644 "$(dirname "$0")/glintd/stop-after-sessions.conf" \
+  /etc/systemd/system/glintd.service.d/stop-after-sessions.conf
+sudo systemctl daemon-reload
 # Lights without sudo, from the next login.
 [[ " $(id -nG "$USER") " == *" glint "* ]] || sudo usermod -aG glint "$USER"
 
