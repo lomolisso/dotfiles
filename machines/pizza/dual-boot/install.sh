@@ -73,6 +73,8 @@ if [[ $(sudo sbctl status --json | jq -r .installed) == true ]]; then
 else
   echo "    sbctl has no keys yet: GRUB and the kernel image stay unsigned (fine with Secure Boot off)"
 fi
+# The firmware's fallback loader (its "UEFI OS" entry) is a copy of GRUB, signed or not like it.
+sudo install -D /boot/EFI/GRUB/grubx64.efi /boot/EFI/BOOT/BOOTX64.EFI
 
 say "Copying the GRUB menu and theme to /boot/grub"
 sudo install -Dm644 "$CFG" /boot/grub/grub.cfg

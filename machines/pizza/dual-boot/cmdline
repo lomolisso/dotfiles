@@ -1,1 +1,1 @@
-root=UUID=393f3340-a769-456e-bf58-25898a328cc2 rw zswap.enabled=0 rootfstype=ext4 loglevel=3 quiet
+root=UUID=a9121da8-e752-474a-8b3f-f82feef1a376 rw zswap.enabled=0 rootfstype=ext4 loglevel=3 quiet

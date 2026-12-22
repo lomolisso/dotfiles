@@ -62,14 +62,25 @@ glint look apply ~/.config/glint/shin.toml
 
 ## Disk
 
-One NVMe disk shared with Windows:
+One 2 TB NVMe disk shared with Windows, laid out in December 2026:
 
-| Partition | | |
-|---|---|---|
-| `nvme0n1p1` | `CC3E-EBDA` | Windows EFI partition (Windows Boot Manager) |
-| `nvme0n1p3` | PARTUUID `86038c9d-…` | Windows C:, read by bt-windows-keys |
-| `nvme0n1p5` | `E22B-F2B4` | Linux EFI partition, mounted at `/boot` (GRUB, Arch's UKI) |
-| `nvme0n1p6` | `393f3340-…` | Arch root, in `dual-boot/cmdline` |
+| Partition | Size | ID | |
+|---|---|---|---|
+| `nvme0n1p1` | 100 MiB | `CC3E-EBDA` | Windows EFI partition (Windows Boot Manager) |
+| `nvme0n1p2` | 16 MiB | | Microsoft reserved |
+| `nvme0n1p3` | 500 GiB | PARTUUID `86038c9d-…` | Windows C:, read by bt-windows-keys. Windows RE lives inside it, no recovery partition |
+| `nvme0n1p4` | 1 GiB | `DB6E-209D` | Linux EFI partition, mounted at `/boot` (GRUB, Arch's UKI) |
+| `nvme0n1p5` | 64 GiB | `79FC77C7167E317E` | Shared NTFS, `~/Shared` in Arch and a drive in Windows |
+| `nvme0n1p6` | rest, ~1.27 TiB | `a9121da8-…` | Arch root, in `dual-boot/cmdline` |
+
+The shared partition is mounted by a line in `/etc/fstab` (not managed here):
+
+```
+UUID=79FC77C7167E317E  /home/lomolisso/Shared  ntfs3  rw,noatime,uid=1000,gid=1000,dmask=022,fmask=133,windows_names,nofail,x-systemd.device-timeout=5s  0 0
+```
+
+`nofail`: if Windows left it dirty, Arch still boots and `~/Shared` stays empty until Windows
+checks it. Keep Fast Startup off in Windows (`powercfg /h off`).
 
 `grub.cfg` boots Arch and Windows by partition UUID; on a new disk layout, update
 them (`lsblk -f`). The installer stops with a message if they don't match.
