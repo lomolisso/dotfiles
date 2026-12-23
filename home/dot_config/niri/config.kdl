@@ -332,6 +332,7 @@ blur {
 // Every app also opens as a normal window at half the screen width, even if it
 // asks to start maximized or fullscreen (Mod+F / Mod+Shift+F still work after).
 window-rule {
+    exclude app-id=r#"^(steam_app_.*|gamescope)$"#
     geometry-corner-radius 5
     clip-to-geometry true
     open-maximized false
@@ -634,4 +635,36 @@ binds {
 layer-rule {
     match namespace="^awww-daemon$"
     place-within-backdrop true
+}
+
+// Steam's Big Picture: fullscreen, like games (maximize-watch leaves both alone).
+window-rule {
+    match app-id="^steam$" title="Big Picture"
+    open-fullscreen true
+}
+
+// Games: fullscreen from the start, because some (Deep Rock Galactic) open as a normal window
+// and only ask for it once they've been tiled, which gets lost. Mod+Shift+F leaves it.
+// Variable refresh rate where the monitor has it on demand.
+window-rule {
+    match app-id=r#"^(steam_app_.*|gamescope)$"#
+    open-fullscreen true
+    variable-refresh-rate true
+}
+
+// Steam's notifications: bottom right instead of the middle of the screen.
+window-rule {
+    match app-id="^steam$" title=r#"^notificationtoasts_\d+_desktop$"#
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+}
+
+// Steam's friends list: a small floating window in the corner, not half the screen, that
+// doesn't take the focus when Steam opens it by itself.
+window-rule {
+    match app-id="^steam$" title="^Friends List$"
+    open-floating true
+    open-focused false
+    default-column-width { fixed 340; }
+    default-window-height { fixed 700; }
+    default-floating-position x=16 y=16 relative-to="bottom-right"
 }

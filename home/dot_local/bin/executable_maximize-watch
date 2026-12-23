@@ -7,6 +7,7 @@
 #     -> undone, column maximized instead. Asking again restores the width.
 #   - fullscreen request (F11, mpv f) -> real fullscreen -> undone, windowed
 #     fullscreen (the app still thinks it is fullscreen) + column maximized.
+#     Games and Steam (Big Picture) are left in real fullscreen.
 # States are recognized by size: fullscreen covers the whole output, maximize
 # to edges covers its full width (below waybar). Started by niri (spawn-at-startup).
 set -uo pipefail
@@ -25,6 +26,18 @@ load_outputs() {
     niri msg --json outputs | jq -r '.[] | select(.logical) | "\(.logical.width) \(.logical.height)"')
 }
 load_outputs
+
+# X11 windows all belong to xwayland-satellite; here those are Steam and games, whose app IDs
+# follow no pattern when they're native Linux ones. Steam sets SteamAppId for what it starts,
+# which covers games that use Wayland directly.
+is_game() {
+  local pid app_id
+  read -r pid app_id < <(niri msg --json windows |
+    jq -r --argjson id "$1" '.[] | select(.id == $id) | "\(.pid) \(.app_id)"')
+  [[ $app_id =~ ^(steam|steam_app_.*|gamescope)$ ]] && return
+  [[ $(cat "/proc/$pid/comm" 2>/dev/null) == xwayland-satell* ]] && return
+  grep -qz '^SteamAppId=' "/proc/$pid/environ" 2>/dev/null
+}
 
 declare -A last_w busy
 
@@ -52,6 +65,7 @@ while read -r id w h; do
   fi
   [[ -n ${busy[$id]:-} ]] && continue   # already handled this request
   busy[$id]=1
+  [[ $state == fullscreen ]] && is_game "$id" && continue
   # Without waybar's reserved space, maximize to edges is output-sized too and
   # can't be told apart from fullscreen: leave the window alone.
   pgrep -x waybar >/dev/null || continue
