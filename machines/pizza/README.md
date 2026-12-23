@@ -15,10 +15,13 @@ listed below.
 | `cpu` | `intel-ucode` |
 | `nvidia` | `nvidia-open`, `libva-nvidia-driver`, niri's VRAM profile, no `kms` hook in the boot image |
 | `audio` | keeps the unused Intel HD Audio controller driverless, so the monitor's audio (RTX 4090 HDMI/DP) isn't cut off since BIOS H.J0 |
-| `display` | 4K at 144 Hz, in `~/.config/niri/local.kdl` |
+| `display` | 4K at 120 Hz, in `~/.config/niri/local.kdl`, and a reminder to try 144 Hz |
 | `location` | timezone `America/Santiago`, waybar weather for Santiago, Chile in `~/.config/waybar/weather.conf` |
 | `dual-boot` | unified kernel image, GRUB menu and theme, Secure Boot signing (sbctl), `reboot-to-windows`, `bt-windows-keys`, the power menu's Windows entry |
 | `glint` | LEDs, fans, pump, cooler screen and GPU screen with [glint](https://github.com/lomolisso/glint): `config.toml` and `presets/` |
+| `gaming` | Steam, Proton-GE, gamescope, the Steam console session, and a Steam launcher for the desktop with a fast in-game overlay |
+| `gamescope-gbm` | 4K for the Steam console session: a [patched](https://github.com/theupriser/steamify-gamescope-nvidia) gamescope only it uses, and a daily check that notifies when to update it or go back to Arch's |
+| `console-mode` | "Console mode" in the power menu switches to Steam's console session and back without logging in again; its own greetd config, with only niri at login |
 
 Packages here come straight from pacman, so regular system updates keep them
 current. See the main README's warning about `metapac clean`.
@@ -39,8 +42,9 @@ current. See the main README's warning about `metapac clean`.
 - **No `kms` hook** (`nvidia/no-kms.conf`): it packed nouveau and ~115 MB of firmware for
   every NVIDIA generation into the kernel image, though nouveau is blacklisted. The image
   went from 157 MB to ~32 MB.
-- **144 Hz.** The NVIDIA driver only offers up to 120 Hz at 4K for the G70B, so
-  `display/outputs.kdl` sets the monitor's own 143.99 Hz timing (from its EDID) as a modeline.
+- **120 Hz, not 144.** At 144 Hz, an NVIDIA driver bug makes see-through blocks flicker in
+  Steam's window. After a driver update, a notification offers to try 144 Hz again
+  (`refresh-rate try`). It uses the monitor's own 143.99 Hz timing, from its EDID.
 - **bt-windows-keys finds Windows by PARTUUID** (`nvme0n1p3`), since the partition has no
   `Windows` label.
 

@@ -1,0 +1,10 @@
+# greetd: tuigreet on tty1, launching niri (through desktop-session, for console mode).
+# --sessions: only niri in the F3 menu, not Steam's own entry. Installed to /etc/greetd over the
+# main dotfiles' config.toml by machines/pizza/console-mode/install.sh.
+
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --time --remember --asterisks --sessions /usr/local/share/desktop-session --cmd /usr/local/bin/desktop-session"
+user = "greeter"

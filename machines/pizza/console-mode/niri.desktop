@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Niri
+Comment=Desktop, with console mode in the power menu
+Exec=/usr/local/bin/desktop-session
+Type=Application
+DesktopNames=niri

@@ -1,0 +1,8 @@
+[Unit]
+Description=Check for a new NVIDIA driver after login
+
+[Timer]
+OnStartupSec=3min
+
+[Install]
+WantedBy=timers.target

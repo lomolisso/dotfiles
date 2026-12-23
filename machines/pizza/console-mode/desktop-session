@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# The login session: niri, plus Steam's console mode without logging in again.
+#   - `console-mode` (in the power menu) leaves a note and quits niri: Steam's session starts.
+#   - Leaving console mode, by "Switch to Desktop" or a crash, comes back to niri.
+#   - Quitting niri any other way logs out.
+# Installed to /usr/local/bin by install.sh; greetd starts it.
+set -uo pipefail
+export XDG_SESSION_TYPE=wayland
+next=$XDG_RUNTIME_DIR/next-session-console
+
+while true; do
+  rm -f "$next"
+  XDG_CURRENT_DESKTOP=niri niri-session
+  [[ -e $next ]] || exit 0
+
+  # Steam runs once per user: let the desktop's finish closing.
+  for _ in {1..20}; do pgrep -xu "$UID" steam >/dev/null || break; sleep 0.5; done
+  # The session counts runs under a minute as crashes and refuses to start after five.
+  rm -f /tmp/chimeraos-short-session-tracker
+  XDG_CURRENT_DESKTOP=gamescope gamescope-session-plus steam
+  # Shut down or restarted from Steam: don't start a desktop meanwhile.
+  [[ $(systemctl is-system-running) != stopping ]] || exit 0
+done

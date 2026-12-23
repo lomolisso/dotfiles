@@ -1,0 +1,8 @@
+[Unit]
+Description=Check for a newer patched gamescope, or a fix for the bug it works around
+# The notification and the terminal need the desktop, not console mode.
+ConditionEnvironment=XDG_CURRENT_DESKTOP=niri
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/gamescope-gbm check

@@ -1,0 +1,8 @@
+[Unit]
+Description=Offer to try 144 Hz again when the NVIDIA driver has changed
+# The notification and the terminal need the desktop, not console mode.
+ConditionEnvironment=XDG_CURRENT_DESKTOP=niri
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/refresh-rate check

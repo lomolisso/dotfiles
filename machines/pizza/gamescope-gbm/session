@@ -1,0 +1,13 @@
+# Settings for the "Steam Big Picture" login session (gamescope-session-plus sources this).
+# Installed to ~/.config/gamescope-session-plus/sessions.d/steam by gamescope-gbm/install.sh.
+#
+# Uses the patched gamescope, which is clean at 4K on NVIDIA. If it's missing, or a system update
+# removed a library it needs, falls back to Arch's gamescope at 1440p, which is clean too.
+gbm=$HOME/.local/opt/gamescope-gbm/gamescope
+if [[ -x $gbm ]] && ! ldd "$gbm" 2>&1 | grep -q 'not found'; then
+  GAMESCOPE_BIN=$gbm
+  gamescope_drm_gbm_scanout=1
+else
+  SCREEN_WIDTH=2560
+  SCREEN_HEIGHT=1440
+fi

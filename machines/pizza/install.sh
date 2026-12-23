@@ -6,7 +6,7 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 
-[[ $# -gt 0 ]] && categories=("$@") || categories=(cpu nvidia audio display location dual-boot glint)
+[[ $# -gt 0 ]] && categories=("$@") || categories=(cpu nvidia audio display location dual-boot glint gaming gamescope-gbm console-mode)
 for category in "${categories[@]}"; do
   [[ -x $here/$category/install.sh ]] || { echo "No category '$category' in $here" >&2; exit 1; }
   printf '\n=== %s ===\n' "$category"

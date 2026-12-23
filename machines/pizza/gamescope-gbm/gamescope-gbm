@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# Looks after the patched gamescope that the Steam console session uses: Arch's shows a corrupted
+# picture at 4K on NVIDIA (https://github.com/ValveSoftware/gamescope/issues/2309).
+#   check     run daily by a timer: notifies when there's a newer patched version, or when the bug
+#             is fixed. Clicking the notification runs `update` or `retire` in a terminal.
+#   update    builds the newest patched version, after showing what changed in the patches
+#   rollback  goes back to the version before the last update
+#   retire    goes back to Arch's gamescope and stops the daily check
+set -euo pipefail
+
+dir=$HOME/.local/opt/gamescope-gbm
+session=$HOME/.config/gamescope-session-plus/sessions.d/steam
+patches=https://github.com/theupriser/steamify-gamescope-nvidia
+gamescope=https://github.com/ValveSoftware/gamescope
+issue=https://api.github.com/repos/ValveSoftware/gamescope/issues/2309
+remind_after=$((7 * 24 * 3600))
+
+fetch() { curl -fsSL --max-time 30 --retry 3 "$1"; }
+newer() { [[ $1 != "$2" && $(printf '%s\n' "$1" "$2" | sort -V | tail -1) == "$1" ]]; }
+built_at() { date -d "$(LC_ALL=C pacman -Qi "$1" | sed -n 's/^Build Date *: //p')" +%s; }
+
+# notify KEY COMMAND TITLE TEXT: at most once a week for the same KEY.
+notify() {
+  local stamp=$dir/notified-$1
+  if [[ -f $stamp ]] && (($(date +%s) - $(stat -c %Y "$stamp") < remind_after)); then return; fi
+  local clicked
+  clicked=$(notify-send -u critical -a "Steam console mode" -A default="Open" "$3" "$4")
+  touch "$stamp"
+  if [[ $clicked == default ]]; then
+    ghostty --gtk-single-instance=false -e env KEEP_OPEN=1 "$(realpath "$0")" "$2"
+  fi
+}
+
+check() {
+  local state closed latest
+  state=$(fetch "$issue")
+  if [[ $(jq -r .state_reason <<<"$state") == completed ]]; then
+    # The fix can come from gamescope or from the NVIDIA driver: wait for a package newer than it.
+    closed=$(date -d "$(jq -r .closed_at <<<"$state")" +%s)
+    if (($(built_at gamescope) > closed || $(built_at nvidia-utils) > closed)); then
+      notify fixed retire "The 4K bug is reported fixed" \
+        "Click to switch console mode back to Arch's normal gamescope."
+      return
+    fi
+  fi
+  latest=$(fetch "${patches/github.com/raw.githubusercontent.com}/main/UPSTREAM_VERSION")
+  [[ $latest =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "Unexpected version: $latest" >&2; return 1; }
+  if newer "$latest" "$(cat "$dir/version")"; then
+    notify "$latest" update "Patched gamescope $latest is available" \
+      "Click to update console mode (a few minutes)."
+  fi
+}
+
+update() {
+  local version file answer
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  git clone -q --depth 1 "$patches" "$work/patches"
+  version=$(<"$work/patches/UPSTREAM_VERSION")
+  [[ $version =~ ^[0-9]+(\.[0-9]+)+$ ]] || { echo "Unexpected version: $version" >&2; return 1; }
+  echo "Installed: $(cat "$dir/version" 2>/dev/null || echo none). Newest: $version."
+
+  # These patches come from a stranger's repository, so nothing is built before you agree.
+  mkdir -p "$dir/patches"
+  for file in gamescope-gbm-scanout.patch gamescope-ui-native.patch; do
+    [[ -f $dir/patches/$file ]] || : >"$dir/patches/$file"
+    git --no-pager diff --no-index --stat "$dir/patches/$file" "$work/patches/$file" || true
+  done
+  read -rp "Build it? [y/N, or d to read the changes first] " answer
+  if [[ $answer == d ]]; then
+    git diff --no-index "$dir/patches" "$work/patches" -- '*.patch' || true
+    read -rp "Build it? [y/N] " answer
+  fi
+  [[ $answer == [yY] ]] || { echo "Nothing changed."; return; }
+
+  sudo pacman -S --needed --asdeps meson ninja cmake glslang vulkan-headers wayland-protocols
+  git -c advice.detachedHead=false clone -q --depth 1 -b "$version" "$gamescope" "$work/src"
+  cd "$work/src"
+  git apply "$work/patches/gamescope-gbm-scanout.patch"
+  git apply "$work/patches/gamescope-ui-native.patch"
+  git submodule update -q --init --depth 1 --jobs 8 src/reshade thirdparty/SPIRV-Headers \
+    subprojects/{libdisplay-info,libliftoff,openvr,vkroots,wlroots}
+  meson setup build --prefix=/usr --buildtype=release -Dpipewire=enabled -Dbenchmark=disabled \
+    -Dforce_fallback_for=glm,stb,libdisplay-info,libliftoff,vkroots -Denable_tests=false \
+    -Denable_openvr_support=false -Denable_gamescope_wsi_layer=false
+  nice ninja -C build
+
+  if [[ -f $dir/gamescope ]]; then
+    mv "$dir/gamescope" "$dir/gamescope.old"
+    mv "$dir/version" "$dir/version.old"
+  fi
+  install -m755 build/src/gamescope "$dir/gamescope"
+  echo "$version" >"$dir/version"
+  cp "$work"/patches/*.patch "$dir/patches/"
+  cd /
+  echo "Done: console mode uses $version from its next start. If it misbehaves: gamescope-gbm rollback"
+}
+
+rollback() {
+  [[ -f $dir/gamescope.old ]] || { echo "There's no older version to go back to." >&2; return 1; }
+  mv "$dir/gamescope.old" "$dir/gamescope"
+  mv "$dir/version.old" "$dir/version"
+  echo "Back to $(<"$dir/version")."
+}
+
+retire() {
+  local answer
+  read -rp "Use Arch's gamescope for console mode and stop the daily check? [y/N] " answer
+  [[ $answer == [yY] ]] || { echo "Nothing changed."; return; }
+  rm -f "$session"
+  systemctl --user disable --now gamescope-gbm.timer
+  echo "Done. If the picture is corrupted at 4K, go back with:"
+  echo "  ~/dotfiles/machines/pizza/install.sh gamescope-gbm"
+}
+
+case ${1:-} in
+  check) check ;;
+  update | rollback | retire)
+    # Not `|| status=$?`: bash ignores set -e inside a command followed by ||.
+    set +e
+    (set -e; "$1")
+    status=$?
+    set -e
+    ((status == 0)) || echo "That didn't work; console mode is as it was." >&2
+    # Opened from the notification: keep the window until it's been read.
+    [[ -z ${KEEP_OPEN:-} ]] || read -rp "Press Enter to close. " _
+    exit "$status"
+    ;;
+  *) sed -n '2,10s/^# \?//p' "$0"; exit 1 ;;
+esac

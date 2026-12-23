@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Switches from niri to Steam's console mode (see desktop-session). Closes the open apps.
+set -euo pipefail
+if ! pgrep -u "$UID" -f '^bash /usr/local/bin/desktop-session' >/dev/null; then
+  notify-send -a "Console mode" "Restart the computer first" \
+    "This session was started without console mode."
+  exit 1
+fi
+if pgrep -xu "$UID" steam >/dev/null; then
+  steam -shutdown >/dev/null 2>&1 &
+  for _ in {1..30}; do pgrep -xu "$UID" steam >/dev/null || break; sleep 0.5; done
+fi
+touch "$XDG_RUNTIME_DIR/next-session-console"
+niri msg action quit --skip-confirmation

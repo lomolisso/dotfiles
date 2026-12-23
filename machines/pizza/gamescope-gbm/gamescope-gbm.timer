@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily check on the patched gamescope
+
+[Timer]
+OnStartupSec=5min
+OnCalendar=daily
+
+[Install]
+WantedBy=timers.target

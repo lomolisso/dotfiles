@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# The monitor runs at 120 Hz because of an NVIDIA driver bug at 144 Hz (see outputs.kdl).
+#   check   run after login by a timer: when the driver has changed since the last try, offers
+#           to try 144 Hz again. Clicking the notification runs `try` in a terminal.
+#   try     shows 144 Hz, asks how it looks, then keeps it or goes back to 120 Hz
+set -euo pipefail
+
+here=$(cd "$(dirname "$(realpath "$0")")" && pwd)
+config=${CONFIG:-$here/outputs.kdl}
+tried=${XDG_STATE_HOME:-$HOME/.local/state}/refresh-rate-tried
+driver=$(</sys/module/nvidia/version) # the running one, not one waiting for a reboot
+output="Samsung Electric Company Odyssey G70B H1AK500000"
+timing=(1425.50 3840 4088 4120 4400 2160 2163 2168 2250 +hsync -vsync)
+
+check() {
+  [[ $driver != "$(cat "$tried" 2>/dev/null)" ]] || return 0
+  local clicked
+  clicked=$(notify-send -u critical -a "Monitor" -A default="Try it" "New NVIDIA driver: $driver" \
+    "It may fix the flickering at 144 Hz. Click to try it (a minute).")
+  [[ $clicked != default ]] || ghostty --gtk-single-instance=false -e "$(realpath "$0")" try
+}
+
+try() {
+  local answer
+  trap 'niri msg output "$output" mode 3840x2160@120.000' EXIT
+  niri msg output "$output" modeline "${timing[@]}"
+  echo "The monitor is at 144 Hz now, with driver $driver."
+  echo "Open Steam and scroll around: do see-through blocks flicker in its window?"
+  read -rp "Is the picture clean? [y/N] " answer
+  mkdir -p "$(dirname "$tried")"
+  echo "$driver" >"$tried"
+  if [[ $answer == [yY] ]]; then
+    sed -i 's|^    mode .*|    modeline 1425.50 3840 4088 4120 4400 2160 2163 2168 2250 "+hsync" "-vsync"|' "$config"
+    "$here/install.sh"
+    trap - EXIT
+    systemctl --user disable --now refresh-rate.timer
+    read -rp "Done: 144 Hz from now on, and no more reminders. Press Enter to close. " _
+  else
+    read -rp "Back to 120 Hz until the next driver. Press Enter to close. " _
+  fi
+}
+
+case ${1:-} in
+  check | try) "$1" ;;
+  *) sed -n '2,5s/^# \?//p' "$0"; exit 1 ;;
+esac
