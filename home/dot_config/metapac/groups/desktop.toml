@@ -1,5 +1,6 @@
-# Desktop layer on top of niri: bar, launcher, notifications, wallpaper and
+# Desktop applications on top of niri: bar, launcher, notifications, wallpaper and
 # theming. Started and bound in ~/.config/niri/config.kdl (mako is D-Bus activated).
+# niri itself and the lock screen are system packages, in install.sh.
 
 [arch]
 packages = [
@@ -15,10 +16,12 @@ packages = [
   "wttrbar",  # AUR: weather in waybar
   "adw-gtk-theme",  # libadwaita look for GTK 3 apps; shin colors in ~/.config/gtk-3.0
 
-  # Lock screen, auto-lock on idle, and media keys
-  "hyprlock",
-  "hypridle",
-  "playerctl",
+  "playerctl",  # media keys
+
+  # Clipboard and screenshots
+  "wl-clipboard",
+  "grim",
+  "slurp",
 
   # Passwords: Bitwarden CLI (rbw), its rofi picker, and wtype to type them
   "rbw",

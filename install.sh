@@ -13,9 +13,11 @@ DOTFILES=$HOME/dotfiles
 say() { printf '\n\033[1;31m==>\033[0m \033[1m%s\033[0m\n' "$*"; }
 die() { printf '\nSTOP: %s\n' "$*" >&2; exit 1; }
 
-# The system itself. These come straight from pacman, which keeps them updated;
-# metapac only handles general software (home/dot_config/metapac/groups). The GPU
-# driver, CPU microcode and bootloader are per machine: archinstall or machines/.
+# The system itself: whatever booting, logging in, networking, sound, the desktop session
+# or updates need. These come straight from pacman, which keeps them updated. metapac is
+# only for applications (home/dot_config/metapac/groups), and a package goes in one place,
+# not both. The GPU driver, CPU microcode and bootloader are per machine: archinstall or
+# machines/.
 system_packages=(
   base base-devel linux linux-firmware mkinitcpio sudo
   sof-firmware            # sound firmware
@@ -23,8 +25,22 @@ system_packages=(
   zram-generator          # compressed swap in RAM
   networkmanager wpa_supplicant ufw
   bluez bluez-utils
+  smartmontools           # disk health
+  pacman-contrib          # checkupdates (waybar's updates module), paccache
+
+  # Sound
+  pipewire pipewire-alsa pipewire-jack pipewire-pulse wireplumber
+  libpulse gst-plugin-pipewire
+
+  # The session: login, compositor, X11 apps, portals and the lock screen. Based on
+  # archinstall's niri profile, without its picks for the bar, launcher and so on.
   seatd greetd greetd-tuigreet
-  git chezmoi jq rustup   # for the rest of this script
+  niri xorg-xwayland xwayland-satellite
+  xorg-xauth              # ssh -X (ForwardX11) needs it to hand remote apps a display
+  xdg-desktop-portal-gnome xdg-utils qt6-wayland
+  hyprlock hypridle
+
+  git chezmoi jq rustup   # for the rest of this script (rustup also builds AUR packages)
 )
 
 warnings=()

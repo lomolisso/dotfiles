@@ -1,7 +1,7 @@
 # dotfiles
 
 Arch + niri, themed "shin": OLED black, greys and wine red, from the wallpaper.
-Configs: [chezmoi](https://www.chezmoi.io/). General software: [metapac](https://github.com/ripytide/metapac).
+Configs: [chezmoi](https://www.chezmoi.io/). Applications: [metapac](https://github.com/ripytide/metapac).
 
 These dotfiles are machine-agnostic. Anything tied to one computer lives in `machines/`.
 
@@ -45,7 +45,7 @@ machines/    one folder per computer, each broken into categories with its own i
 
 Not part of the main install. Each `machines/<computer>/install.sh` installs that computer's
 categories (say, GPU driver, monitor, dual boot); `machines/legion` is mine and an example.
-Packages there come straight from pacman.
+Packages there come straight from pacman, or paru for the few AUR ones.
 
 The main config has a few optional spots for machines to fill in, so it never needs to
 know about them:
@@ -100,23 +100,26 @@ them when they start (`systemctl --user restart xdg-desktop-portal-gnome` for th
 
 ## Packages
 
-System packages come straight from pacman and are listed in `install.sh`: the kernel, firmware,
-services (NetworkManager, ufw, Bluetooth, seatd, greetd) and what the installer itself needs.
-paru and metapac are bootstrapped there too. The GPU driver, CPU microcode and bootloader are
-per machine: archinstall or `machines/`.
+**metapac is only for applications.** Anything the computer needs to boot, log in, connect,
+play sound, show the desktop or update itself comes straight from pacman, and each package is
+listed in one place only:
 
-metapac only handles general software, in these groups:
+| what | where |
+|---|---|
+| kernel, firmware, services (NetworkManager, ufw, Bluetooth, seatd, greetd), PipeWire, niri with its portals and lock screen, maintenance tools, and what the installer needs | `install.sh` |
+| GPU driver, CPU microcode, bootloader, and software for one computer's hardware or use (LEDs, games) | archinstall or `machines/` |
+| applications | metapac groups, below |
+
+paru and metapac themselves are bootstrapped by `install.sh`.
 
 | group | |
 |---|---|
-| audio | pipewire pipewire-alsa pipewire-jack pipewire-pulse wireplumber gst-plugin-pipewire libpulse |
-| niri | niri xorg-xwayland xwayland-satellite xorg-xauth xdg-desktop-portal-gnome xdg-utils qt6-wayland wl-clipboard grim slurp |
-| desktop | waybar rofi mako awww swayosd cliphist wl-clip-persist gpu-screen-recorder matugen wttrbar adw-gtk-theme hyprlock hypridle playerctl rbw rofi-rbw wtype libnotify xdg-user-dirs |
-| terminal | ghostty xdg-terminal-exec fish starship helix zellij yazi ffmpeg 7zip jq poppler imagemagick resvg chafa wget nano vim smartmontools pacman-contrib fastfetch btop htop dust eza bat zoxide fd ripgrep fzf atuin tealdeer ouch lazygit bluetui wiremix gurk aerc nchat-bin |
+| desktop | waybar rofi mako awww swayosd cliphist wl-clip-persist gpu-screen-recorder matugen wttrbar adw-gtk-theme playerctl wl-clipboard grim slurp rbw rofi-rbw wtype libnotify xdg-user-dirs |
+| terminal | ghostty xdg-terminal-exec fish starship helix zellij yazi ffmpeg 7zip poppler imagemagick resvg chafa wget nano vim fastfetch btop htop dust eza bat zoxide fd ripgrep fzf atuin tealdeer ouch lazygit bluetui wiremix gurk aerc nchat-bin |
 | media | spotify-player cava mpd rmpc mpv mpv-mpris yt-dlp imv zathura zathura-pdf-mupdf |
 | apps | librewolf zotero vesktop-bin |
 | fonts | noto-fonts noto-fonts-emoji noto-fonts-cjk ttf-dejavu ttf-jetbrains-mono-nerd ttf-ms-fonts |
-| dev | rustup go cmake ninja ty ruff clang gopls verible-bin jdk21-openjdk sbt coursier (+ metals) bash-language-server shellcheck marksman harper taplo-cli vscode-json-languageserver yaml-language-server tinymist typst lldb delve visual-studio-code-bin github-cli openai-codex |
+| dev | go cmake ninja ty ruff clang gopls verible-bin jdk21-openjdk sbt coursier (+ metals) bash-language-server shellcheck marksman harper taplo-cli vscode-json-languageserver yaml-language-server tinymist typst lldb delve visual-studio-code-bin github-cli openai-codex |
 
 ## Configs (`~/.config` unless noted)
 
@@ -168,5 +171,5 @@ metapac sync                           # after editing a package group
 ```
 
 **Never run `metapac clean`.** It uninstalls every explicitly installed package that isn't in
-its groups, and that's the whole system here: the kernel, the bootloader, the GPU driver.
+its groups, and that's the whole system here: the kernel, the bootloader, the GPU driver, niri.
 `metapac sync` only adds packages, so it's always safe.

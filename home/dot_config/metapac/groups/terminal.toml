@@ -1,5 +1,6 @@
-# Terminal, shell, editor and CLI tools. metapac only handles general software like
-# this; the system itself (kernel, services, firmware) is in install.sh.
+# Terminal, shell, editor and CLI tools. metapac is only for applications: anything the
+# system needs to boot, log in, connect, play sound, show the desktop or update is in
+# install.sh, and drivers are in machines/.
 
 [arch]
 packages = [
@@ -11,11 +12,10 @@ packages = [
   "zellij",
   "yazi",
 
-  # yazi previews: video thumbnails, archives, JSON, PDFs, images, SVGs,
+  # yazi previews: video thumbnails, archives, PDFs, images, SVGs,
   # and chafa as the image fallback for terminals without a graphics protocol
   "ffmpeg",
   "7zip",
-  "jq",
   "poppler",
   "imagemagick",
   "resvg",
@@ -25,8 +25,6 @@ packages = [
   "wget",
   "nano",
   "vim",
-  "smartmontools",
-  "pacman-contrib",  # checkupdates, used by the waybar updates module
 
   # System info / monitoring
   "fastfetch",

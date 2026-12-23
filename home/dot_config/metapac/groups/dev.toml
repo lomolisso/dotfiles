@@ -2,8 +2,7 @@
 
 [arch]
 packages = [
-  # Rust (rustup manages toolchains; install.sh sets stable and adds rust-analyzer)
-  "rustup",
+  # Rust's toolchain, rustup, is in install.sh: it builds the AUR packages too.
 
   # Go (fetches the toolchain a project's go.mod asks for by itself)
   "go",
