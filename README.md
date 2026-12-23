@@ -115,7 +115,7 @@ paru and metapac themselves are bootstrapped by `install.sh`.
 | group | |
 |---|---|
 | desktop | waybar rofi mako awww swayosd cliphist wl-clip-persist gpu-screen-recorder matugen wttrbar adw-gtk-theme playerctl wl-clipboard grim slurp rbw rofi-rbw wtype libnotify xdg-user-dirs |
-| terminal | ghostty xdg-terminal-exec fish starship helix zellij yazi ffmpeg 7zip poppler imagemagick resvg chafa wget nano vim fastfetch btop htop dust eza bat zoxide fd ripgrep fzf atuin tealdeer ouch lazygit bluetui wiremix gurk aerc nchat-bin |
+| terminal | ghostty xdg-terminal-exec fish starship helix zellij yazi ffmpeg 7zip poppler imagemagick resvg chafa wget nano vim fastfetch btop htop dust eza bat zoxide fd ripgrep fzf atuin tealdeer ouch lazygit bluetui wiremix rqbit gurk aerc nchat-bin |
 | media | spotify-player cava mpd rmpc mpv mpv-mpris yt-dlp imv zathura zathura-pdf-mupdf |
 | apps | librewolf zotero vesktop-bin |
 | fonts | noto-fonts noto-fonts-emoji noto-fonts-cjk ttf-dejavu ttf-jetbrains-mono-nerd ttf-ms-fonts |

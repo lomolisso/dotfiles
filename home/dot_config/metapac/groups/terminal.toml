@@ -52,6 +52,9 @@ packages = [
   # Audio mixer
   "wiremix",
 
+  # Torrents (`rqbit download <magnet or .torrent>`; `rqbit server start` for its web UI)
+  "rqbit",
+
   # Chat and mail
   "gurk",
   "aerc",
