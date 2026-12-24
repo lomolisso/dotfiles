@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# UIUC VPN with OpenConnect (open source, AnyConnect-compatible) instead of the
+# Cisco client. Settings from answers.uillinois.edu/47640: gateway
+# vpn.illinois.edu, the OpenConnect login profiles, and Duo as the second
+# password ("push", "sms" or a passcode).
+#   uiuc-vpn          connect, all traffic through campus ("OpenConnect2 (All)")
+#   uiuc-vpn split    connect, only campus traffic ("OpenConnect1 (Split)")
+#   uiuc-vpn public   connect with "OpenConnect3 (Public)"
+#   uiuc-vpn off      disconnect
+#   uiuc-vpn status
+# Credentials: from the Bitwarden entry "UIUC" via rbw (NetID as its username,
+# campus password as its password), with Duo answered "push", so connecting is
+# just approving Duo on the phone. Without that entry it asks; a NetID in
+# ~/.config/uiuc-vpn/netid (kept out of the dotfiles) skips the username prompt.
+# Override with UIUC_VPN_ENTRY=<entry name> / UIUC_VPN_DUO=sms.
+set -euo pipefail
+
+gateway=vpn.illinois.edu
+pidfile=/run/uiuc-vpn.pid
+log=${XDG_RUNTIME_DIR:-/tmp}/uiuc-vpn.log
+entry=${UIUC_VPN_ENTRY:-UIUC}
+duo=${UIUC_VPN_DUO:-push}
+
+# shin palette
+red=$'\e[38;2;203;77;102m' wine=$'\e[38;2;140;22;37m' white=$'\e[38;2;233;233;233m'
+grey=$'\e[38;2;152;152;152m' dim=$'\e[38;2;92;92;92m' bold=$'\e[1m' reset=$'\e[0m'
+i_vpn=$'\U000f0582' i_server=$'\U000f048d' i_shield=$'\U000f099d' i_user=$'\U000f0004'
+i_phone=$'\U000f094e' i_ok=$'\U000f05e0' i_fail=$'\U000f0159' i_ip=$'\U000f0a60'
+i_timer=$'\U000f051b' i_off=$'\U000f099e' i_lock=$'\U000f033e'
+
+running() { [[ -s $pidfile && -d /proc/$(<"$pidfile") ]]; }
+tun_ip() { ip -o -4 addr show 2>/dev/null | awk '$2 ~ /^tun/ { sub(/\/.*/, "", $4); print $2 " " $4; exit }'; }
+
+header() {
+  printf '\n  %s%s %sUIUC VPN%s\n' "$red" "$i_vpn" "$bold$white" "$reset"
+  printf '  %s──────────────────────────────%s\n' "$wine" "$reset"
+}
+row() { printf '  %s%s%s  %s%-8s%s %s%s%s\n' "$red" "$1" "$reset" "$grey" "$2" "$reset" "$white" "$3" "$reset"; }
+ok()   { printf '\r\e[2K  %s%s%s  %s%s%s\n' "$red" "$i_ok" "$reset" "$white$bold" "$1" "$reset"; }
+fail() { printf '\r\e[2K  %s%s  %s%s\n' "$red" "$i_fail" "$1" "$reset"; }
+
+# Spinner on one line while the given process is alive.
+spin() {
+  local pid=$1 msg=$2 frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏) i=0
+  printf '\e[?25l'
+  while [[ -d /proc/$pid ]]; do
+    printf '\r\e[2K  %s%s%s  %s%s%s' "$red" "${frames[i++ % ${#frames[@]}]}" "$reset" "$grey" "$msg" "$reset"
+    sleep 0.08
+  done
+  printf '\e[?25h'
+}
+trap 'printf "\e[?25h"' EXIT
+
+case "${1:-all}" in
+  all)    group="OpenConnect2 (All)" ;;
+  split)  group="OpenConnect1 (Split)" ;;
+  public) group="OpenConnect3 (Public)" ;;
+  off)
+    header
+    if ! running; then row "$i_off" status "not connected"; echo; exit 0; fi
+    pid=$(<"$pidfile")
+    sudo -p "  ${red}${i_lock}${reset}  ${grey}sudo password:${reset} " kill -INT "$pid"
+    spin "$pid" "Disconnecting from $gateway"
+    pkill -RTMIN+9 -x waybar 2>/dev/null || true   # hide the bar's VPN icon now
+    ok "Disconnected"; echo; exit 0 ;;
+  status)
+    header
+    if running; then
+      read -r dev addr < <(tun_ip) || true
+      row "$i_shield" status "${red}●${white} connected"
+      row "$i_ip" address "${addr:-?} ${grey}(${dev:-tun})"
+      row "$i_timer" uptime "$(ps -o etime= -p "$(<"$pidfile")" | tr -d ' ')"
+    else
+      row "$i_off" status "${dim}○${white} not connected"
+    fi
+    echo; exit 0 ;;
+  *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac
+
+header
+if running; then
+  row "$i_shield" status "already connected  ${grey}(uiuc-vpn off to disconnect)"; echo; exit 0
+fi
+row "$i_server" gateway "$gateway"
+row "$i_shield" profile "$group"
+
+vpn=(openconnect --protocol=anyconnect --useragent=AnyConnect --authgroup="$group"
+     --background --pid-file="$pidfile")
+
+if command -v rbw >/dev/null && rbw get "$entry" >/dev/null 2>&1; then   # unlocks the vault if needed
+  netid=$(rbw get --field username "$entry")
+  row "$i_user" login "$netid ${grey}(Bitwarden: $entry)"
+  echo
+  sudo -v -p "  ${red}${i_lock}${reset}  ${grey}sudo password:${reset} "
+  start=$SECONDS
+  { rbw get "$entry"; printf '%s\n' "$duo"; } |
+    sudo "${vpn[@]}" --user "$netid" --passwd-on-stdin "$gateway" >"$log" 2>&1 &
+  bg=$!
+  spin "$bg" "Waiting for Duo $duo ${dim}·${grey} approve it on your phone $i_phone"
+  wait "$bg" && rc=0 || rc=$?
+  if [[ $rc -eq 0 ]] && running; then
+    # openconnect goes to the background a moment before the tunnel gets its
+    # address: wait up to 3s, then fall back to the address it logged.
+    dev= addr=
+    for _ in {1..30}; do
+      read -r dev addr < <(tun_ip) && [[ -n $addr ]] && break
+      sleep 0.1
+    done
+    [[ -n $addr ]] || addr=$(grep -oP 'Configured as \K[0-9.]+' "$log" | tail -n 1)
+    pkill -RTMIN+9 -x waybar 2>/dev/null || true   # show the bar's VPN icon now
+    ok "Connected in $((SECONDS - start))s"
+    row "$i_ip" address "${addr:-?} ${grey}(${dev:-tun})"
+    printf '     %sDisconnect with %suiuc-vpn off%s\n\n' "$grey" "$white" "$reset"
+  else
+    fail "Couldn't connect ${grey}(log: $log)"
+    grep -viE '^(POST|GET|Connected to|SSL negotiation|Got HTTP|XML POST|Enter|Password|Please)' "$log" |
+      tail -n 4 | sed "s/^/     ${dim}/; s/\$/${reset}/"
+    echo; exit 1
+  fi
+else
+  # No vault entry: openconnect asks for everything in the terminal itself.
+  user=()
+  netid_file=${XDG_CONFIG_HOME:-$HOME/.config}/uiuc-vpn/netid
+  [[ -s $netid_file ]] && user=(--user "$(<"$netid_file")")
+  row "$i_user" login "asked below ${grey}(no Bitwarden entry \"$entry\")"
+  printf '\n  %sCampus password, then the second password: %spush%s, %ssms%s or a Duo passcode.%s\n\n' \
+    "$grey" "$white" "$grey" "$white" "$grey" "$reset"
+  sudo -p "  ${red}${i_lock}${reset}  ${grey}sudo password:${reset} " "${vpn[@]}" "${user[@]}" "$gateway"
+  running && ok "Connected" && echo
+fi

@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+# NordVPN without NordVPN's software: the kernel's WireGuard, brought up by
+# NetworkManager (no sudo). Separate from uiuc-vpn; only one can be up at a time.
+#   nord-vpn              connect to the server Nord recommends
+#   nord-vpn <country>    connect there: a code or a name (us, chile, "united kingdom")
+#   nord-vpn off          disconnect
+#   nord-vpn status
+#   nord-vpn countries    list the countries
+# Needs an access token (my.nordaccount.com > NordVPN > Advanced settings > Get access token),
+# kept as the password of the Bitwarden entry "NordVPN token" and read via rbw.
+# Override with NORD_VPN_ENTRY=<entry name>.
+# The WireGuard key is fetched on each connect and the profile lives in memory
+# only, so nothing secret stays on disk and it never connects by itself.
+set -euo pipefail
+
+api=https://api.nordvpn.com/v1
+dev=wg-nord                       # waybar's VPN icon looks for wg*
+entry=${NORD_VPN_ENTRY:-NordVPN token}
+run=${XDG_RUNTIME_DIR:?}/nord-vpn
+state=$run/server
+
+# shin palette
+red=$'\e[38;2;203;77;102m' wine=$'\e[38;2;140;22;37m' white=$'\e[38;2;233;233;233m'
+grey=$'\e[38;2;152;152;152m' dim=$'\e[38;2;92;92;92m' bold=$'\e[1m' reset=$'\e[0m'
+i_vpn=$'\U000f0582' i_server=$'\U000f048d' i_shield=$'\U000f099d'
+i_ok=$'\U000f05e0' i_fail=$'\U000f0159' i_ip=$'\U000f0a60' i_off=$'\U000f099e'
+
+header() {
+  printf '\n  %s%s %sNordVPN%s\n' "$red" "$i_vpn" "$bold$white" "$reset"
+  printf '  %s──────────────────────────────%s\n' "$wine" "$reset"
+}
+row()  { printf '  %s%s%s  %s%-8s%s %s%s%s\n' "$red" "$1" "$reset" "$grey" "$2" "$reset" "$white" "$3" "$reset"; }
+ok()   { printf '  %s%s%s  %s%s%s\n' "$red" "$i_ok" "$reset" "$white$bold" "$1" "$reset"; }
+die()  { printf '  %s%s  %s%s\n\n' "$red" "$i_fail" "$1" "$reset" >&2; exit 1; }
+bar()  { pkill -RTMIN+9 -x waybar 2>/dev/null || true; }
+
+get()     { curl -fsSg -m 15 "$@"; }
+running() { [[ -e /sys/class/net/$dev ]]; }
+uiuc_up() { [[ -s /run/uiuc-vpn.pid && -d /proc/$(</run/uiuc-vpn.pid) ]]; }
+down() {
+  nmcli connection delete id "$dev" >/dev/null 2>&1 || true
+  rm -rf "$run"
+  bar
+}
+
+case "${1:-}" in
+  -h|--help|help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  countries) get "$api/servers/countries" | jq -r '.[] | "\(.code)  \(.name)"'; exit 0 ;;
+  off)
+    header
+    if running; then down; ok "Disconnected"; else row "$i_off" status "not connected"; fi
+    echo; exit 0 ;;
+  status)
+    header
+    if running; then
+      row "$i_shield" status "${red}●${white} connected"
+      row "$i_server" server "$(cat "$state" 2>/dev/null || echo '?')"
+      ip=$(get --interface "$dev" "$api/helpers/ips/insights" 2>/dev/null | jq -r .ip) || ip=
+      row "$i_ip" address "${ip:-no answer through the tunnel}"
+    else
+      row "$i_off" status "${dim}○${white} not connected"
+    fi
+    echo; exit 0 ;;
+  -*) die "unknown option $1 (see nord-vpn --help)" ;;
+esac
+
+header
+if uiuc_up; then die "the UIUC VPN is up: run uiuc-vpn off first"; fi
+
+# Which server.
+filter='filters[servers_technologies][identifier]=wireguard_udp&limit=1'
+if [[ $# -gt 0 ]]; then
+  want=$*
+  countries=$(get "$api/servers/countries") || die "couldn't reach NordVPN"
+  id=$(jq -r --arg w "$want" '($w | ascii_downcase | if . == "uk" then "gb" else . end) as $w
+    | first(.[] | select((.code | ascii_downcase) == $w or (.name | ascii_downcase) == $w)) | .id' <<<"$countries")
+  [[ -n $id ]] || die "no servers in \"$want\" (see nord-vpn countries)"
+  filter+="&filters[country_id]=$id"
+fi
+server=$(get "$api/servers/recommendations?$filter") || die "couldn't get a server from NordVPN"
+IFS=$'\t' read -r name place endpoint pubkey < <(jq -r '.[0] // empty | [
+    .name, "\(.locations[0].country.city.name), \(.locations[0].country.name)", .station,
+    (.technologies[] | select(.identifier == "wireguard_udp") | .metadata[] | select(.name == "public_key") | .value)
+  ] | @tsv' <<<"$server") || die "NordVPN offered no WireGuard server there"
+# These go into a config file, so take nothing but an address and a key.
+[[ $endpoint =~ ^[0-9.]+$ && $pubkey =~ ^[A-Za-z0-9+/]{43}=$ ]] || die "unexpected answer from NordVPN"
+row "$i_server" server "$name ${grey}($place)"
+
+# The account's WireGuard key. The token goes in on stdin, out of ps.
+token=$(rbw get "$entry") || die "no Bitwarden entry \"$entry\" (see nord-vpn --help)"
+creds=$(printf 'user = "token:%s"\n' "$token" | get --config - "$api/users/services/credentials") ||
+  die "NordVPN refused the token (expired?) or couldn't be reached"
+key=$(jq -r '.nordlynx_private_key // empty' <<<"$creds")
+[[ $key =~ ^[A-Za-z0-9+/]{43}=$ ]] || die "NordVPN sent no WireGuard key for this account"
+
+# Nord is IPv4 only. The private IPv6 address and ::/0 send IPv6 into the tunnel
+# too, where it goes nowhere, instead of around it.
+down
+umask 077
+mkdir -p "$run"
+conf=$run/$dev.conf
+trap 'rm -f "$conf"' EXIT
+cat >"$conf" <<CONF
+[Interface]
+PrivateKey = $key
+Address = 10.5.0.2/32, fd6e:6f72:64::2/128
+DNS = 103.86.96.100, 103.86.99.100
+
+[Peer]
+PublicKey = $pubkey
+AllowedIPs = 0.0.0.0/0, ::/0
+Endpoint = $endpoint:51820
+PersistentKeepalive = 25
+CONF
+nmcli connection import --temporary type wireguard file "$conf" >/dev/null || die "NetworkManager rejected the profile"
+rm -f "$conf"
+nmcli connection modify --temporary "$dev" connection.autoconnect no || { down; die "NetworkManager rejected the profile"; }
+nmcli -w 15 connection up "$dev" >/dev/null || { down; die "couldn't bring up the tunnel"; }
+
+# WireGuard is "up" even when the server ignores us: ask Nord what it sees.
+for _ in 1 2 3; do
+  ip=$(curl -fsS -m 5 --interface "$dev" "$api/helpers/ips/insights" 2>/dev/null | jq -r .ip) || ip=
+  [[ -n $ip ]] && break
+  sleep 1
+done
+[[ -n $ip ]] || { down; die "no traffic through the tunnel, disconnected again"; }
+echo "$name ($place)" >"$state"
+bar
+row "$i_ip" address "$ip"
+ok "Connected"
+printf '     %sDisconnect with %snord-vpn off%s\n\n' "$grey" "$white" "$reset"

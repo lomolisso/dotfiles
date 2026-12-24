@@ -24,6 +24,7 @@ system_packages=(
   dosfstools              # FAT tools for the EFI partition
   zram-generator          # compressed swap in RAM
   networkmanager wpa_supplicant ufw
+  openconnect             # the campus VPN (uiuc-vpn); nord-vpn needs only NetworkManager
   bluez bluez-utils
   smartmontools           # disk health
   pacman-contrib          # checkupdates (waybar's updates module), paccache

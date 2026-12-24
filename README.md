@@ -25,6 +25,7 @@ These dotfiles are machine-agnostic. Anything tied to one computer lives in `mac
 | What | How |
 |---|---|
 | Bitwarden | `rbw login`, `rbw sync` (Super+P picks passwords, searching for the site open in LibreWolf) |
+| VPNs | Bitwarden entries: `NordVPN token` (access token from my.nordaccount.com, NordVPN > Advanced settings, as the password) and `UIUC` (NetID and campus password) |
 | SSH | personal hosts go in `~/.ssh/config.d/`; password logins listed in `~/.config/rbw-askpass/hosts` come from Bitwarden |
 | Spotify | Spotify app ID in `~/.config/spotify-player/client_id` (untracked), then `spotify_player authenticate` |
 | Vesktop, LibreWolf | log in (LibreWolf: Bitwarden extension too) |
@@ -106,7 +107,7 @@ listed in one place only:
 
 | what | where |
 |---|---|
-| kernel, firmware, services (NetworkManager, ufw, Bluetooth, seatd, greetd), PipeWire, niri with its portals and lock screen, maintenance tools, and what the installer needs | `install.sh` |
+| kernel, firmware, services (NetworkManager, ufw, Bluetooth, seatd, greetd), openconnect, PipeWire, niri with its portals and lock screen, maintenance tools, and what the installer needs | `install.sh` |
 | GPU driver, CPU microcode, bootloader, and software for one computer's hardware or use (LEDs, games) | archinstall or `machines/` |
 | applications | metapac groups, below |
 
@@ -150,6 +151,8 @@ paru and metapac themselves are bootstrapped by `install.sh`.
 | `rofi-apps` | app launcher with Nerd Font icons |
 | `powermenu` | lock / suspend / log out / reboot / shut down, plus any entries from `~/.config/powermenu.d` |
 | `screenrecord` | start/stop recording the focused monitor |
+| `nord-vpn` | NordVPN over WireGuard, without Nord's app: `nord-vpn [country]`, `off`, `status`; token from Bitwarden |
+| `uiuc-vpn` | campus VPN over OpenConnect: `uiuc-vpn [split\|public]`, `off`, `status`; login from Bitwarden, Duo on the phone |
 | `force-quit` | kill the focused app |
 | `maximize-watch` | app maximize/fullscreen -> full-width column with gaps and border |
 | `rofi-pinentry` | rofi password prompt for rbw |
