@@ -15,11 +15,9 @@ rustup target add i686-unknown-linux-gnu --toolchain stable
 paru -S --needed extest lib32-extest proton-ge-custom-bin \
   gamescope-session-git gamescope-session-steam-git
 
-# On the desktop only, not in console mode:
-# - extest lets a controller move the pointer, which Steam does through X11 otherwise.
-# - -cef-disable-gpu: with web views on the GPU, the overlay in games takes seconds to draw
-#   (https://github.com/ValveSoftware/steam-for-linux/issues/13513). Big Picture needs them on
-#   the GPU, so leave the setting on in Steam (Settings > Interface) for console mode.
+# On the desktop, the launcher goes through ./steam-desktop; console mode doesn't.
+here="$(cd "$(dirname "$0")" && pwd)"
+install -Dm755 -t "$HOME/.local/bin" "$here/steam-desktop" "$here/steam-friends"
 mkdir -p "$HOME/.local/share/applications"
-sed 's|/usr/bin/steam |env LD_PRELOAD=/usr/lib/libextest.so:/usr/lib32/libextest.so /usr/bin/steam -cef-disable-gpu |' \
+sed "s|/usr/bin/steam |$HOME/.local/bin/steam-desktop |" \
   /usr/share/applications/steam.desktop >"$HOME/.local/share/applications/steam.desktop"

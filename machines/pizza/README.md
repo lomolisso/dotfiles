@@ -20,7 +20,7 @@ listed below.
 | `location` | timezone `America/Santiago`, waybar weather for Santiago, Chile in `~/.config/waybar/weather.conf` |
 | `dual-boot` | unified kernel image, GRUB menu and theme, Secure Boot signing (sbctl), `reboot-to-windows`, `bt-windows-keys`, the power menu's Windows entry |
 | `glint` | LEDs, fans, pump, cooler screen and GPU screen with [glint](https://github.com/lomolisso/glint): `config.toml` and `presets/` |
-| `gaming` | Steam, Proton-GE, gamescope, the Steam console session, and a Steam launcher for the desktop with a fast in-game overlay |
+| `gaming` | Steam, Proton-GE, gamescope, the Steam console session, and a Steam launcher for the desktop: its normal window, never Big Picture, a tidy friends list, and a fast in-game overlay |
 | `gamescope-gbm` | 4K for the Steam console session: a [patched](https://github.com/theupriser/steamify-gamescope-nvidia) gamescope only it uses, and a daily check that notifies when to update it or go back to Arch's |
 | `console-mode` | "Console mode" in the power menu switches to Steam's console session and back without logging in again; its own greetd config, with only niri at login |
 

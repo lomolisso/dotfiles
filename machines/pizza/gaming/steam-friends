@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Steam's windows on the desktop, while Steam runs (steam-desktop starts this as a service):
+# - The main window opens at the width it had once and shrinks to the column's right after. niri
+#   scrolls to fit the first one, which leaves a gap at the edge: this scrolls back.
+# - Steam opens the friends list at startup when there are unread messages, unless it doesn't
+#   sign in to friends at all. That one is closed, once: opening it later works as usual.
+# - Otherwise it's centered over Steam's window. niri's rules can only place it on the screen.
+set -uo pipefail
+app=${STEAM_APP_ID:-steam}
+gap=16 # niri's `gaps`
+
+# niri doesn't say where a tiled window is on the screen, so this works it out from the columns.
+# If they don't all fit, Steam's is at the edge when it's the first or last; in between there's
+# no telling, and the list goes to the middle of the screen.
+position() {
+  jq -rn --arg app "$app" --argjson id "$1" --argjson g "$gap" --argjson out "$(niri msg --json focused-output)" \
+    --argjson all "$(niri msg --json windows)" '
+    $out.logical.width as $W
+    | ($all[] | select(.id == $id)) as $f
+    | [$all[] | select(.workspace_id == $f.workspace_id and .layout.pos_in_scrolling_layout)] as $tiled
+    | [$tiled[] | select(.app_id == $app and .title == "Steam")][0] as $s
+    | select($s)
+    | $s.layout.pos_in_scrolling_layout[0] as $c
+    | [$tiled | group_by(.layout.pos_in_scrolling_layout[0])[] | map(.layout.tile_size[0]) | max] as $w
+    | $s.layout.tile_size as [$sw, $sh]
+    | $f.layout.tile_size as [$fw, $fh]
+    | (if ($w | add) + $g * (($w | length) + 1) <= $W + 1 then $g + ($w[:$c - 1] | map(. + $g) | add // 0)
+       elif $c == 1 then $g
+       elif $c == ($w | length) then $W - $g - $sw
+       else ($W - $sw) / 2 end) as $x
+    | "\($x + ($sw - $fw) / 2 | round) \($g + ($sh - $fh) / 2 | round)"'
+}
+
+# If the columns all fit on the screen, focusing the first one and then window $1 again shows
+# them all. Not if something else has the focus by now.
+realign() {
+  local id
+  for id in $(jq -rn --argjson id "$1" --argjson g "$gap" --argjson out "$(niri msg --json focused-output)" \
+    --argjson all "$(niri msg --json windows)" '
+    ($all[] | select(.id == $id and .is_focused)) as $s
+    | [$all[] | select(.workspace_id == $s.workspace_id and .layout.pos_in_scrolling_layout)]
+    | group_by(.layout.pos_in_scrolling_layout[0]) as $columns
+    | [$columns[] | map(.layout.tile_size[0]) | max + $g] as $w
+    | select(($columns | length) > 1 and ($w | add) + $g <= $out.logical.width + 1)
+    | $columns[0][0].id, $id'); do
+    echo "Scrolling back: focusing $id"
+    niri msg action focus-window --id "$id"
+  done
+}
+
+main='' friends='' closed='' opened=-100
+while true; do
+  if read -r -t 20 id title; then
+    if [[ $title == resized ]]; then
+      # Only while it opens, not when you resize it.
+      [[ $id != "$main" ]] || ((SECONDS - opened > 3)) || realign "$main"
+    elif [[ $title == Steam && $id != "$main" ]]; then
+      # The loading window has the same title, so the latest one counts.
+      main=$id opened=$SECONDS
+      echo "Steam window $id"
+    elif [[ $title == "Friends List" && $id != "$friends" ]]; then
+      friends=$id
+      if [[ -z $closed ]] && ((SECONDS - opened < 10)); then
+        closed=1
+        echo "Closing friends list $id, $((SECONDS - opened)) s after Steam's window"
+        niri msg action close-window --id "$id"
+      elif read -r x y < <(position "$id"); then
+        echo "Centering friends list $id at $x,$y"
+        niri msg action move-floating-window --id "$id" --x "$x" --y "$y"
+      fi
+    fi
+  elif (($? <= 128)); then
+    exit # niri is gone
+  fi
+  ((SECONDS < 60)) || pgrep -xu "$UID" steam >/dev/null || exit 0
+done < <(niri msg --json event-stream | jq --unbuffered -r --arg app "$app" '
+  (.WindowLayoutsChanged.changes // [] | .[] | "\(.[0]) resized"),
+  ((.WindowOpenedOrChanged.window // empty), (.WindowsChanged.windows // [])[]
+  | select(.app_id == $app) | "\(.id) \(.title)")')
