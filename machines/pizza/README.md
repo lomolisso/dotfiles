@@ -15,7 +15,8 @@ listed below.
 | `cpu` | `intel-ucode` |
 | `nvidia` | `nvidia-open`, `libva-nvidia-driver`, niri's VRAM profile, no `kms` hook in the boot image |
 | `audio` | keeps the unused Intel HD Audio controller driverless, so the monitor's audio (RTX 4090 HDMI/DP) isn't cut off since BIOS H.J0 |
-| `display` | 4K at 120 Hz, in `~/.config/niri/local.kdl`, and a reminder to try 144 Hz |
+| `display` | 4K at 120 Hz, in `~/.config/niri/local.kdl` |
+| `niri-patched` | 144 Hz: a niri with [a patch](https://github.com/Smithay/smithay/pull/2151) for an NVIDIA bug, and a daily check that notifies when to rebuild it or go back to Arch's |
 | `location` | timezone `America/Santiago`, waybar weather for Santiago, Chile in `~/.config/waybar/weather.conf` |
 | `dual-boot` | unified kernel image, GRUB menu and theme, Secure Boot signing (sbctl), `reboot-to-windows`, `bt-windows-keys`, the power menu's Windows entry |
 | `glint` | LEDs, fans, pump, cooler screen and GPU screen with [glint](https://github.com/lomolisso/glint): `config.toml` and `presets/` |
@@ -42,9 +43,10 @@ current. See the main README's warning about `metapac clean`.
 - **No `kms` hook** (`nvidia/no-kms.conf`): it packed nouveau and ~115 MB of firmware for
   every NVIDIA generation into the kernel image, though nouveau is blacklisted. The image
   went from 157 MB to ~32 MB.
-- **120 Hz, not 144.** At 144 Hz, an NVIDIA driver bug makes see-through blocks flicker in
-  Steam's window. After a driver update, a notification offers to try 144 Hz again
-  (`refresh-rate try`). It uses the monitor's own 143.99 Hz timing, from its EDID.
+- **144 Hz needs a patched niri.** Above what one of the 4090's display units can drive, the
+  driver uses two and says a frame is done when only one is, so see-through blocks flicker in
+  Steam's window. The patched niri keeps each buffer for one more frame. If it doesn't start,
+  the next login uses Arch's niri at 120 Hz. `niri-patched` lists its commands.
 - **bt-windows-keys finds Windows by PARTUUID** (`nvme0n1p3`), since the partition has no
   `Windows` label.
 

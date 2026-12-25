@@ -1,0 +1,15 @@
+diff --git a/src/backend/tty.rs b/src/backend/tty.rs
+index 5368c7e..f183a2a 100644
+--- a/src/backend/tty.rs
++++ b/src/backend/tty.rs
+@@ -1480,6 +1480,10 @@ impl Tty {
+             }
+         };
+ 
++        // NVIDIA reports a flip as done while half the screen may still be scanning out the old
++        // buffer (open-gpu-kernel-modules#801), so don't reuse it for one more frame.
++        compositor.set_keep_previous_frame_buffer(true);
++
+         if self.debug_tint {
+             compositor.set_debug_flags(DebugFlags::TINT);
+         }

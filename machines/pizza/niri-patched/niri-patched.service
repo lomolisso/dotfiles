@@ -1,8 +1,8 @@
 [Unit]
-Description=Offer to try 144 Hz again when the NVIDIA driver has changed
+Description=Check for a newer niri to patch, or a driver fix for the bug it works around
 # The notification and the terminal need the desktop, not console mode.
 ConditionEnvironment=XDG_CURRENT_DESKTOP=niri
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/bin/refresh-rate check
+ExecStart=%h/.local/bin/niri-patched check

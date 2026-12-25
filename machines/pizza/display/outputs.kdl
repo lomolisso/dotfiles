@@ -1,8 +1,7 @@
 // Samsung Odyssey G70B (4K), matched by make/model/serial so it follows the monitor
 // across ports. At 144 Hz, NVIDIA drivers up to at least 620.85.02 make see-through blocks
-// flicker in Steam's window (https://github.com/NVIDIA/open-gpu-kernel-modules/issues/801),
-// so it starts at 120 Hz; `refresh-rate try` switches this to 144 once a driver fixes it.
-// The driver doesn't offer 144 Hz itself: that's the timing from the monitor's EDID.
+// flicker (https://github.com/NVIDIA/open-gpu-kernel-modules/issues/801), so this is 120 Hz,
+// and ../niri-patched changes the installed copy to 144 when it starts the patched niri.
 // niri's automatic scale (1.5, so 2560x1440 logical) is kept.
 output "Samsung Electric Company Odyssey G70B H1AK500000" {
     mode "3840x2160@120.000"

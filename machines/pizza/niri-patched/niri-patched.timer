@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily check on the patched niri
+
+[Timer]
+OnStartupSec=6min
+OnCalendar=daily
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,167 @@
+#!/usr/bin/env bash
+# Looks after the patched niri that makes 144 Hz clean on this computer. At 144 Hz the 4090
+# drives the monitor with two display units, and its driver says a frame is done when only one
+# is (https://github.com/NVIDIA/open-gpu-kernel-modules/issues/801). The patch
+# (https://github.com/Smithay/smithay/pull/2151) keeps each buffer for one more frame.
+#   start     what niri.service runs: the patched niri at 144 Hz, or Arch's at 120 if it's
+#             missing, doesn't run, or didn't manage to start last time
+#   rate      sets the refresh rate that suits the running niri
+#   check     run daily by a timer: notifies when Arch has a newer niri, or the driver is fixed.
+#             Clicking the notification runs `update` or `retire` in a terminal.
+#   update    builds the patched version of Arch's current niri, used from the next login
+#   rollback  goes back to the build before the last update
+#   retire    goes back to Arch's niri, at 144 Hz
+set -euo pipefail
+
+dir=${NIRI_PATCHED_DIR:-$HOME/.local/opt/niri-nvidia}
+local_kdl=${NIRI_LOCAL_KDL:-$HOME/.config/niri/local.kdl}
+arch=${ARCH_NIRI:-/usr/bin/niri}
+issue=https://api.github.com/repos/NVIDIA/open-gpu-kernel-modules/issues/801
+remind_after=$((7 * 24 * 3600))
+
+arch_version() { pacman -Q niri | sed 's/^niri //; s/-[^-]*$//'; }
+newer() { [[ $1 != "$2" && $(printf '%s\n' "$1" "$2" | sort -V | tail -1) == "$1" ]]; }
+
+# 144 Hz is the timing from the monitor's EDID: the driver only takes it as a modeline.
+set_rate() {
+  local line='mode "3840x2160@120.000"'
+  [[ $1 != 144 ]] || line='modeline 1425.50 3840 4088 4120 4400 2160 2163 2168 2250 "+hsync" "-vsync"'
+  local file
+  for file in "${@:2}"; do
+    grep -qxF "    $line" "$file" || sed -i -E "s|^    mode(line)? .*|    $line|" "$file"
+  done
+}
+
+# No failure here may keep the desktop from starting.
+start() {
+  set +e
+  shopt -s execfail
+  if [[ -e $dir/starting ]]; then
+    echo "The patched niri didn't start last time: using Arch's." >&2
+    rm -f "$dir/starting"
+  elif "$dir/niri" --version >/dev/null 2>&1; then
+    set_rate 144 "$local_kdl"
+    if "$dir/niri" validate >/dev/null 2>&1; then
+      # niri.service removes this once niri is up.
+      touch "$dir/starting" && exec "$dir/niri" "$@"
+    fi
+  fi
+  set_rate 120 "$local_kdl"
+  exec "$arch" "$@"
+}
+
+rate() {
+  if [[ $(readlink "/proc/$(pgrep -xo -u "$UID" niri)/exe") == "$dir"/* ]]; then
+    set_rate 144 "$local_kdl"
+  else
+    set_rate 120 "$local_kdl"
+  fi
+}
+
+# notify KEY COMMAND TITLE TEXT: at most once a week for the same KEY.
+notify() {
+  local stamp=$dir/notified-$1 clicked
+  if [[ -f $stamp ]] && (($(date +%s) - $(stat -c %Y "$stamp") < remind_after)); then return; fi
+  clicked=$(notify-send -u critical -a "Desktop" -A default="Open" "$3" "$4")
+  touch "$stamp"
+  if [[ $clicked == default ]]; then
+    ghostty --gtk-single-instance=false -e env KEEP_OPEN=1 "$(realpath "$0")" "$2"
+  fi
+}
+
+check() {
+  local state closed built latest
+  state=$(curl -fsSL --max-time 30 --retry 3 "$issue")
+  if [[ $(jq -r .state_reason <<<"$state") == completed ]]; then
+    # Wait for a driver package newer than the fix.
+    closed=$(date -d "$(jq -r .closed_at <<<"$state")" +%s)
+    built=$(date -d "$(LC_ALL=C pacman -Qi nvidia-utils | sed -n 's/^Build Date *: //p')" +%s)
+    if ((built > closed)); then
+      notify fixed retire "NVIDIA's 144 Hz bug is reported fixed" \
+        "Click to go back to Arch's normal niri."
+      return
+    fi
+  fi
+  latest=$(arch_version)
+  if newer "$latest" "$(cat "$dir/version")"; then
+    notify "$latest" update "niri $latest is available" \
+      "Click to build its patched version (a few minutes)."
+  fi
+}
+
+update() {
+  local version rev
+  version=$(arch_version)
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  echo "Installed: $(cat "$dir/version" 2>/dev/null || echo none). Building: $version."
+
+  git -c advice.detachedHead=false clone -q --depth 1 -b "v$version" https://github.com/niri-wm/niri "$work/niri"
+  # The Smithay commit that this niri was released with.
+  rev=$(sed -n '/^\[workspace.dependencies.smithay\]/,/^$/s/^rev = "\(.*\)"/\1/p' "$work/niri/Cargo.toml")
+  [[ $rev =~ ^[0-9a-f]{40}$ ]] || { echo "Can't tell which Smithay niri $version uses." >&2; return 1; }
+  git init -q "$work/smithay"
+  git -C "$work/smithay" fetch -q --depth 1 https://github.com/Smithay/smithay.git "$rev"
+  git -C "$work/smithay" -c advice.detachedHead=false checkout -q FETCH_HEAD
+  if ! git -C "$work/smithay" apply --whitespace=nowarn "$dir/smithay.patch" ||
+    ! git -C "$work/niri" apply "$dir/niri.patch"; then
+    echo "The patch doesn't fit niri $version: it may include a fix already, or need a new patch." >&2
+    return 1
+  fi
+  cat >>"$work/niri/Cargo.toml" <<EOF
+
+[patch."https://github.com/Smithay/smithay.git"]
+smithay = { path = "$work/smithay" }
+smithay-drm-extras = { path = "$work/smithay/smithay-drm-extras" }
+EOF
+  cd "$work/niri"
+  # Points Cargo.lock at the patched copy; every other dependency keeps its version.
+  cargo metadata -q --format-version 1 >/dev/null
+  NIRI_BUILD_VERSION_STRING="$version (patched)" nice cargo build -q --release --locked
+  strip --strip-debug target/release/niri
+  target/release/niri validate 2>/dev/null || { echo "It doesn't accept your niri config." >&2; return 1; }
+
+  if [[ -f $dir/niri ]]; then
+    mv "$dir/niri" "$dir/niri.old"
+    mv "$dir/version" "$dir/version.old"
+  fi
+  install -m755 target/release/niri "$dir/niri"
+  echo "$version" >"$dir/version"
+  cd /
+  echo "Done: used from the next login. If it misbehaves: niri-patched rollback"
+}
+
+rollback() {
+  [[ -f $dir/niri.old ]] || { echo "There's no older build to go back to." >&2; return 1; }
+  mv "$dir/niri.old" "$dir/niri"
+  mv "$dir/version.old" "$dir/version"
+  echo "Back to $(<"$dir/version"), from the next login."
+}
+
+retire() {
+  local answer
+  read -rp "Use Arch's niri from the next login, at 144 Hz? [y/N] " answer
+  [[ $answer == [yY] ]] || { echo "Nothing changed."; return; }
+  rm -f "$HOME/.config/systemd/user/niri.service.d/niri-patched.conf"
+  systemctl --user disable --now niri-patched.timer
+  systemctl --user daemon-reload
+  set_rate 144 "$local_kdl" "$HOME/dotfiles/machines/pizza/display/outputs.kdl"
+  echo "Done. If see-through blocks flicker in Steam after the next login, go back with:"
+  echo "  ~/dotfiles/machines/pizza/install.sh niri-patched"
+}
+
+case ${1:-} in
+  start | rate | check) "$@" ;;
+  update | rollback | retire)
+    # Not `|| status=$?`: bash ignores set -e inside a command followed by ||.
+    set +e
+    (set -e; "$1")
+    status=$?
+    set -e
+    ((status == 0)) || echo "That didn't work; the desktop is as it was." >&2
+    # Opened from the notification: keep the window until it's been read.
+    [[ -z ${KEEP_OPEN:-} ]] || read -rp "Press Enter to close. " _
+    exit "$status"
+    ;;
+  *) sed -n '2,14s/^# \?//p' "$0"; exit 1 ;;
+esac
