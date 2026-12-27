@@ -61,6 +61,11 @@ glint look apply ~/.config/glint/shin.toml
 
 - **Presets:** `cswm` (red to blue, after Chainsaw Man) and `shin` (red to pink).
   `~/.config/glint` links to `glint/presets`, so edits there show up in this repo.
+- **Mouse profile for movement shooters:** `mouse-movement.toml` is not a look but settings the
+  mouse stores as its profile 2. Its first lines hold the command.
+- **Keyboard:** the GMMK PRO runs [Vial](https://get.vial.today) firmware since December 2026, because
+  the original can't show moving gradients. Change its keys in the Vial app, but set `enabled = false`
+  for it in `/etc/glint/config.toml` and run `sudo glint reload` first: both can't use it at once.
 - **Fan and pump curves** are in `glint/config.toml`. After a change, rerun `install.sh glint`.
 - **The GPU screen's animation** lives in the card, so it survives a reinstall, but presets
   can't switch it. Each preset has its GIF next to it, and the command that writes it to the

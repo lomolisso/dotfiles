@@ -215,6 +215,48 @@ order = [
     { device = "gigabyte-aorus-rtx-4090-master", zone = "Back" },
 ]
 
+# Mouse, both lights in one color that changes evenly and rests on none
+[[lights]]
+effect = "gradient"
+# Seconds for one round. Larger is slower.
+speed = 8
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.1, color = "#ff0038" },
+    { at = 0.18, color = "#ff0048" },
+    { at = 0.28, color = "#c000c0" },
+    { at = 0.38, color = "#7000ff" },
+    { at = 0.5, color = "#0000ff" },
+    { at = 0.62, color = "#7000ff" },
+    { at = 0.72, color = "#c000c0" },
+    { at = 0.82, color = "#ff0048" },
+    { at = 0.9, color = "#ff0038" },
+]
+order = [
+    { device = "logitech-g502-hero", zone = "primary" },
+    { device = "logitech-g502-hero", zone = "logo" },
+]
+
+# Keyboard, left to right. Placed so that each of the four colors covers about a quarter
+[[lights]]
+effect = "flow"
+direction = "right"
+# Seconds for one round. Larger is slower.
+speed = 3
+stops = [
+    { at = 0.0, color = "#ff0000" }, # Red
+    { at = 0.18, color = "#ff0048" }, # Pink
+    { at = 0.31, color = "#9800e0" }, # Violet
+    { at = 0.48, color = "#0000ff" }, # Blue
+    { at = 0.52, color = "#0000ff" },
+    { at = 0.69, color = "#9800e0" },
+    { at = 0.82, color = "#ff0048" },
+]
+order = [
+    { device = "glorious-gmmk-pro-vial", zone = "keys" },
+    { device = "glorious-gmmk-pro-vial", zone = "underglow" }, # Both sides
+]
+
 # The animation stored in the graphics card
 [[panels]]
 device = "gigabyte-aorus-rtx-4090-master-lcd"

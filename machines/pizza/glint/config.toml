@@ -79,3 +79,9 @@ curve = { curve = [[25, 60], [35, 80], [40, 100]], sources = [{ device = { devic
 [devices.gigabyte-aorus-rtx-4090-master-lcd]
 
 enabled = true
+
+[devices.logitech-g502-hero]
+enabled = true
+
+[devices.glorious-gmmk-pro-vial]
+enabled = true

@@ -127,6 +127,35 @@ order = [
     { device = "gigabyte-aorus-rtx-4090-master", zone = "Back" },
 ]
 
+# Mouse, both lights in one color, in step with the graphics card
+[[lights]]
+effect = "gradient"
+# Seconds for one round. Larger is slower.
+speed = 7
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "logitech-g502-hero", zone = "primary" },
+    { device = "logitech-g502-hero", zone = "logo" },
+]
+
+# Keyboard, left to right
+[[lights]]
+effect = "flow"
+direction = "right"
+# Seconds for one round. Larger is slower.
+speed = 3
+stops = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+order = [
+    { device = "glorious-gmmk-pro-vial", zone = "keys" },
+    { device = "glorious-gmmk-pro-vial", zone = "underglow" }, # Both sides
+]
+
 # The animation stored in the graphics card
 [[panels]]
 device = "gigabyte-aorus-rtx-4090-master-lcd"

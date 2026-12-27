@@ -1,0 +1,28 @@
+# Logitech G502 HERO, profile 2: movement shooters, made for the keys of Deadlock.
+# It is stored in the mouse. The small button behind the wheel lock goes to the next profile.
+#
+# Store it:  sudo glint settings logitech-g502-hero --file ~/.config/glint/mouse-movement.toml
+
+[profile-2]
+name = "Movement"
+polling-rate = "1000"
+# 800 like profile 1, so aim feels the same. 400 is only for the precision button.
+dpi = "400 800"
+default-dpi = "800"
+shift-dpi = "400"
+
+[profile-2.button]
+# Side buttons, for the thumb
+forward = "mouse-forward" # Dash
+back = "key ctrl"         # Slide and crouch, while held
+sniper = "dpi-shift"      # Half speed while held, for exact aim
+# Small buttons next to the left button
+dpi-up = "key f"   # Front: parry
+dpi-down = "key q" # Rear: melee, hold it for the heavy one
+# Wheel, pushed sideways
+wheel-left = "mouse-back" # Zipline
+wheel-right = "none"
+
+[profile-2.light]
+primary = "fixed #7000ff"
+logo = "fixed #7000ff"
