@@ -5,15 +5,18 @@
 # The card holds one animation. If it shows the other one, this writes the right one (about 12 minutes):
 #   sudo systemd-inhibit --what=sleep:idle:shutdown glint store gigabyte-aorus-rtx-4090-master-lcd ~/.config/glint/shin.gif
 
+[gradients]
+fade = [
+    { at = 0.0, color = "#ff0000" },
+    { at = 0.5, color = "#ff0050" },
+]
+
 # Front fans, bottom to top, then along the top to the back
 [[lights]]
 effect = "flow"
 # Seconds for one round. Larger is slower.
 speed = 5
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.5, color = "#ff0050" },
-]
+stops = "fade"
 order = [
     { device = "corsair-commander-core-xt", zone = "port 6" }, # F3
     { device = "corsair-commander-core-xt", zone = "port 5" }, # F2
@@ -29,10 +32,7 @@ order = [
 effect = "flow"
 # Seconds for one round. Larger is slower.
 speed = 5
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.5, color = "#ff0050" },
-]
+stops = "fade"
 order = [
     { device = "corsair-commander-core-xt", zone = "port 1" }, # F4
     { device = "corsair-commander-core-xt", zone = "port 2" }, # F5
@@ -48,10 +48,7 @@ order = [
 effect = "flow"
 # Seconds for one round. Larger is slower.
 speed = 3
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.5, color = "#ff0050" },
-]
+stops = "fade"
 order = [
     { device = "corsair-dominator-platinum-ddr5-slot0", zone = "module" },
 ]
@@ -61,10 +58,7 @@ order = [
 effect = "flow"
 # Seconds for one round. Larger is slower.
 speed = 3
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.5, color = "#ff0050" },
-]
+stops = "fade"
 order = [
     { device = "corsair-dominator-platinum-ddr5-slot1", zone = "module" },
 ]
@@ -74,10 +68,7 @@ order = [
 effect = "flow"
 # Seconds for one round. Larger is slower.
 speed = 3
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.5, color = "#ff0050" },
-]
+stops = "fade"
 order = [
     { device = "corsair-dominator-platinum-ddr5-slot2", zone = "module" },
 ]
@@ -87,10 +78,7 @@ order = [
 effect = "flow"
 # Seconds for one round. Larger is slower.
 speed = 3
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.5, color = "#ff0050" },
-]
+stops = "fade"
 order = [
     { device = "corsair-dominator-platinum-ddr5-slot3", zone = "module" },
 ]
@@ -100,10 +88,7 @@ order = [
 effect = "flow"
 # Seconds for one round. Larger is slower.
 speed = 5
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.5, color = "#ff0050" },
-]
+stops = "fade"
 order = [
     { device = "corsair-commander-core", zone = "pump" },
 ]
@@ -114,10 +99,7 @@ order = [
 effect = "gradient"
 # Seconds for one round. Larger is slower.
 speed = 7
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.5, color = "#ff0050" },
-]
+stops = "fade"
 order = [
     { device = "gigabyte-aorus-rtx-4090-master", zone = "Fan 1" },
     { device = "gigabyte-aorus-rtx-4090-master", zone = "Fan 2" },
@@ -132,10 +114,7 @@ order = [
 effect = "gradient"
 # Seconds for one round. Larger is slower.
 speed = 7
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.5, color = "#ff0050" },
-]
+stops = "fade"
 order = [
     { device = "logitech-g502-hero", zone = "primary" },
     { device = "logitech-g502-hero", zone = "logo" },
@@ -147,10 +126,7 @@ effect = "flow"
 direction = "right"
 # Seconds for one round. Larger is slower.
 speed = 3
-stops = [
-    { at = 0.0, color = "#ff0000" },
-    { at = 0.5, color = "#ff0050" },
-]
+stops = "fade"
 order = [
     { device = "glorious-gmmk-pro-vial", zone = "keys" },
     { device = "glorious-gmmk-pro-vial", zone = "underglow" }, # Both sides
